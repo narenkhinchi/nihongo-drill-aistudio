@@ -51,8 +51,8 @@ jobs:
             cp aistudio-repo/hosting/vocab/manifest.json main-repo/pwa/public/manifest.json
           fi
           if [ -d "aistudio-repo/hosting/vocab/lessons" ]; then
-            mkdir -p main-repo/pwa/public/lessons
-            rsync -ac aistudio-repo/hosting/vocab/lessons/ main-repo/pwa/public/lessons/
+            mkdir -p main-repo/pwa/source
+            rsync -ac aistudio-repo/hosting/vocab/lessons/ main-repo/pwa/source/
           fi
           if [ -f "aistudio-repo/hosting/vocab/scripts/build-pwa.sh" ]; then
             mkdir -p main-repo/pwa/scripts
@@ -65,7 +65,7 @@ jobs:
         run: |
           git config user.name "narenkhinchi"
           git config user.email "narendrakhinchi20@gmail.com"
-          git add android/app/src/main/java android/app/src/main/assets/lesson-manifest.json pwa/public/kanji pwa/public/manifest.json pwa/public/lessons pwa/scripts/build-pwa.sh
+          git add android/app/src/main/java android/app/src/main/assets/lesson-manifest.json pwa/public/kanji pwa/public/manifest.json pwa/source pwa/scripts/build-pwa.sh
           if git diff --cached --quiet; then
             echo "No new changes to sync."
           else

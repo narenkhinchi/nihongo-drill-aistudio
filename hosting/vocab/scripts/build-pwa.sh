@@ -34,10 +34,12 @@ cat "$SRC"/assets.zip.b64.part* > "$SRC/assets.zip.b64"
 base64 -d "$SRC/assets.zip.b64" > "$SRC/assets.zip"
 unzip -oq "$SRC/assets.zip" -d "$PUB"
 
-# Ensure Lesson 26 from maintained source JSON is present alongside any newer synced lessons (27+).
-if [ -f "$SRC/lesson-26.json" ]; then
-  cp "$SRC/lesson-26.json" "$PUB/lessons/lesson-26.json"
-fi
+# Copy all maintained source lesson JSON files (Lesson 16 clean copy, Lesson 26, 27, 28, ...).
+for lesson_file in "$SRC"/lesson-*.json; do
+  if [ -f "$lesson_file" ]; then
+    cp "$lesson_file" "$PUB/lessons/$(basename "$lesson_file")"
+  fi
+done
 
 # Rebuild and verify the complete hosted lesson catalog for all lesson-*.json files (1..N).
 python3 - "$PUB" "$SAVED_CONTENT_VERSION" <<'PY'
