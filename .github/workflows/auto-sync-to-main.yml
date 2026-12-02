@@ -5,7 +5,9 @@ on:
     branches: [ main, master ]
     paths:
       - 'app/src/main/java/**'
+      - 'app/src/main/assets/lesson-manifest.json'
       - 'hosting/kanji/**'
+      - 'hosting/vocab/**'
       - '.github/workflows/auto-sync-to-main.yml'
   workflow_dispatch:
 
@@ -26,7 +28,7 @@ jobs:
           path: main-repo
           token: ${{ secrets.SYNC_PAT }}
 
-      - name: Copy Updated Android Kotlin & Firebase Hosting Kanji Files
+      - name: Copy Updated Android Kotlin & Firebase Hosting Files
         run: |
           if [ -d "aistudio-repo/app/src/main/java/com/example" ]; then
             mkdir -p main-repo/android/app/src/main/java/com/example
@@ -36,9 +38,21 @@ jobs:
             mkdir -p main-repo/android/app/src/main/java/com/nihongo/vocabdrill
             rsync -ac aistudio-repo/app/src/main/java/com/nihongo/vocabdrill/ main-repo/android/app/src/main/java/com/nihongo/vocabdrill/
           fi
+          if [ -f "aistudio-repo/app/src/main/assets/lesson-manifest.json" ]; then
+            mkdir -p main-repo/android/app/src/main/assets
+            cp aistudio-repo/app/src/main/assets/lesson-manifest.json main-repo/android/app/src/main/assets/lesson-manifest.json
+          fi
           if [ -d "aistudio-repo/hosting/kanji" ]; then
             mkdir -p main-repo/pwa/public/kanji
             rsync -ac --delete aistudio-repo/hosting/kanji/ main-repo/pwa/public/kanji/
+          fi
+          if [ -f "aistudio-repo/hosting/vocab/manifest.json" ]; then
+            mkdir -p main-repo/pwa/public
+            cp aistudio-repo/hosting/vocab/manifest.json main-repo/pwa/public/manifest.json
+          fi
+          if [ -d "aistudio-repo/hosting/vocab/lessons" ]; then
+            mkdir -p main-repo/pwa/public/lessons
+            rsync -ac aistudio-repo/hosting/vocab/lessons/ main-repo/pwa/public/lessons/
           fi
 
       - name: Commit & Push to Nihongo-Drill main (Auto-triggers APK Release and/or Firebase Hosting)
@@ -46,7 +60,7 @@ jobs:
         run: |
           git config user.name "narenkhinchi"
           git config user.email "narendrakhinchi20@gmail.com"
-          git add android/app/src/main/java pwa/public/kanji
+          git add android/app/src/main/java android/app/src/main/assets/lesson-manifest.json pwa/public/kanji pwa/public/manifest.json pwa/public/lessons
           if git diff --cached --quiet; then
             echo "No new changes to sync."
           else

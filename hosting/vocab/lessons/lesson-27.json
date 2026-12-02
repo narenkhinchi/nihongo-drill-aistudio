@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 1,
+  "lessonNumber": 27,
+  "title": "Lesson 27",
+  "version": 1,
+  "words": [
+    {
+      "id": "27_1",
+      "japanese": "かいます",
+      "romaji": "kaimasu",
+      "meaning": "keep (a pet); raise (an animal)"
+    },
+    {
+      "id": "27_2",
+      "japanese": "たてます",
+      "romaji": "tatemasu",
+      "meaning": "build"
+    },
+    {
+      "id": "27_3",
+      "japanese": "はしります [みちを〜]",
+      "romaji": "hashirimasu [michi o ~]",
+      "meaning": "run; drive [along a road]"
+    },
+    {
+      "id": "27_4",
+      "japanese": "とります [やすみを〜]",
+      "romaji": "torimasu [yasumi o ~]",
+      "meaning": "take [a holiday]"
+    },
+    {
+      "id": "27_5",
+      "japanese": "みえます [やまが〜]",
+      "romaji": "miemasu [yama ga ~]",
+      "meaning": "[a mountain] can be seen"
+    },
+    {
+      "id": "27_6",
+      "japanese": "きこえます [おとが〜]",
+      "romaji": "kikoemasu [oto ga ~]",
+      "meaning": "[a sound] can be heard"
+    },
+    {
+      "id": "27_7",
+      "japanese": "できます [くうこうが〜]",
+      "romaji": "dekimasu [kuukou ga ~]",
+      "meaning": "[an airport] be made; be completed; come into existence"
+    },
+    {
+      "id": "27_8",
+      "japanese": "ひらきます [きょうしつを〜]",
+      "romaji": "hirakimasu [kyoushitsu o ~]",
+      "meaning": "set up [a class]; open; hold"
+    },
+    {
+      "id": "27_9",
+      "japanese": "ペット",
+      "romaji": "petto",
+      "meaning": "pet"
+    },
+    {
+      "id": "27_10",
+      "japanese": "とり",
+      "romaji": "tori",
+      "meaning": "bird"
+    },
+    {
+      "id": "27_11",
+      "japanese": "こえ",
+      "romaji": "koe",
+      "meaning": "voice"
+    },
+    {
+      "id": "27_12",
+      "japanese": "なみ",
+      "romaji": "nami",
+      "meaning": "wave"
+    },
+    {
+      "id": "27_13",
+      "japanese": "はなび",
+      "romaji": "hanabi",
+      "meaning": "fireworks"
+    },
+    {
+      "id": "27_14",
+      "japanese": "けしき",
+      "romaji": "keshiki",
+      "meaning": "scenery; view"
+    },
+    {
+      "id": "27_15",
+      "japanese": "ひるま",
+      "romaji": "hiruma",
+      "meaning": "daytime"
+    },
+    {
+      "id": "27_16",
+      "japanese": "むかし",
+      "romaji": "mukashi",
+      "meaning": "old days; ancient times"
+    },
+    {
+      "id": "27_17",
+      "japanese": "どうぐ",
+      "romaji": "dougu",
+      "meaning": "tool; instrument; equipment"
+    },
+    {
+      "id": "27_18",
+      "japanese": "じどうはんばいき",
+      "romaji": "jidouhanbaiki",
+      "meaning": "vending machine"
+    },
+    {
+      "id": "27_19",
+      "japanese": "つうしんはんばい",
+      "romaji": "tsuushinhanbai",
+      "meaning": "mail order; mail-order sales"
+    },
+    {
+      "id": "27_20",
+      "japanese": "クリーニング",
+      "romaji": "kuriiningu",
+      "meaning": "(dry) cleaning; laundry"
+    },
+    {
+      "id": "27_21",
+      "japanese": "マンション",
+      "romaji": "manshon",
+      "meaning": "condominium; apartment house"
+    },
+    {
+      "id": "27_22",
+      "japanese": "だいどころ",
+      "romaji": "daidokoro",
+      "meaning": "kitchen"
+    },
+    {
+      "id": "27_23",
+      "japanese": "〜きょうしつ",
+      "romaji": "~kyoushitsu",
+      "meaning": "~ class"
+    },
+    {
+      "id": "27_24",
+      "japanese": "パーティールーム",
+      "romaji": "paatii ruumu",
+      "meaning": "party room"
+    },
+    {
+      "id": "27_25",
+      "japanese": "〜ご",
+      "romaji": "~go",
+      "meaning": "after ~ (duration of time)"
+    },
+    {
+      "id": "27_26",
+      "japanese": "〜しか",
+      "romaji": "~shika",
+      "meaning": "only ~ (used with negatives)"
+    },
+    {
+      "id": "27_27",
+      "japanese": "ほかの",
+      "romaji": "hoka no",
+      "meaning": "other"
+    },
+    {
+      "id": "27_28",
+      "japanese": "はっきり",
+      "romaji": "hakkiri",
+      "meaning": "clearly"
+    },
+    {
+      "id": "27_29",
+      "japanese": "ほとんど",
+      "romaji": "hotondo",
+      "meaning": "almost all (in affirmative sentences); hardly, scarcely (in negative sentences)"
+    },
+    {
+      "id": "27_30",
+      "japanese": "かんさいくうこう",
+      "romaji": "kansai kuukou",
+      "meaning": "Kansai International Airport"
+    },
+    {
+      "id": "27_31",
+      "japanese": "あきはばら",
+      "romaji": "akihabara",
+      "meaning": "name of a shopping district in Tokyo with many electrical stores"
+    },
+    {
+      "id": "27_32",
+      "japanese": "にちようだいく",
+      "romaji": "nichiyoudaiku",
+      "meaning": "Sunday carpenter"
+    },
+    {
+      "id": "27_33",
+      "japanese": "ほんだな",
+      "romaji": "hondana",
+      "meaning": "bookshelf"
+    },
+    {
+      "id": "27_34",
+      "japanese": "ゆめ",
+      "romaji": "yume",
+      "meaning": "dream (〜を みます: have a dream)"
+    },
+    {
+      "id": "27_35",
+      "japanese": "いつか",
+      "romaji": "itsuka",
+      "meaning": "someday; sometime"
+    },
+    {
+      "id": "27_36",
+      "japanese": "いえ",
+      "romaji": "ie",
+      "meaning": "house; home"
+    },
+    {
+      "id": "27_37",
+      "japanese": "すばらしい",
+      "romaji": "subarashii",
+      "meaning": "marvelous; wonderful"
+    },
+    {
+      "id": "27_38",
+      "japanese": "こどもたち",
+      "romaji": "kodomotachi",
+      "meaning": "children"
+    },
+    {
+      "id": "27_39",
+      "japanese": "だいすき[な]",
+      "romaji": "daisuki [na]",
+      "meaning": "like very much"
+    },
+    {
+      "id": "27_40",
+      "japanese": "まんが",
+      "romaji": "manga",
+      "meaning": "cartoon; comic strip"
+    },
+    {
+      "id": "27_41",
+      "japanese": "しゅじんこう",
+      "romaji": "shujinkou",
+      "meaning": "hero; heroine"
+    },
+    {
+      "id": "27_42",
+      "japanese": "かたち",
+      "romaji": "katachi",
+      "meaning": "shape"
+    },
+    {
+      "id": "27_43",
+      "japanese": "ロボット",
+      "romaji": "robotto",
+      "meaning": "robot"
+    },
+    {
+      "id": "27_44",
+      "japanese": "ふしぎ[な]",
+      "romaji": "fushigi [na]",
+      "meaning": "fantastic; mysterious"
+    },
+    {
+      "id": "27_45",
+      "japanese": "ポケット",
+      "romaji": "poketto",
+      "meaning": "pocket"
+    },
+    {
+      "id": "27_46",
+      "japanese": "たとえば",
+      "romaji": "tatoeba",
+      "meaning": "for example"
+    },
+    {
+      "id": "27_47",
+      "japanese": "つけます",
+      "romaji": "tsukemasu",
+      "meaning": "attach; put on"
+    },
+    {
+      "id": "27_48",
+      "japanese": "じゆうに",
+      "romaji": "jiyuu ni",
+      "meaning": "freely"
+    },
+    {
+      "id": "27_49",
+      "japanese": "そら",
+      "romaji": "sora",
+      "meaning": "sky"
+    },
+    {
+      "id": "27_50",
+      "japanese": "とびます",
+      "romaji": "tobimasu",
+      "meaning": "fly"
+    },
+    {
+      "id": "27_51",
+      "japanese": "じぶん",
+      "romaji": "jibun",
+      "meaning": "oneself"
+    },
+    {
+      "id": "27_52",
+      "japanese": "しょうらい",
+      "romaji": "shourai",
+      "meaning": "future"
+    },
+    {
+      "id": "27_53",
+      "japanese": "ドラえもん",
+      "romaji": "doraemon",
+      "meaning": "name of a cartoon character"
+    }
+  ]
+}
