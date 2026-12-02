@@ -54,16 +54,36 @@ jobs:
             mkdir -p main-repo/pwa/public/lessons
             rsync -ac aistudio-repo/hosting/vocab/lessons/ main-repo/pwa/public/lessons/
           fi
+          if [ -f "aistudio-repo/hosting/vocab/scripts/build-pwa.sh" ]; then
+            mkdir -p main-repo/pwa/scripts
+            cp aistudio-repo/hosting/vocab/scripts/build-pwa.sh main-repo/pwa/scripts/build-pwa.sh
+            chmod +x main-repo/pwa/scripts/build-pwa.sh
+          fi
 
       - name: Commit & Push to Nihongo-Drill main (Auto-triggers APK Release and/or Firebase Hosting)
         working-directory: main-repo
         run: |
           git config user.name "narenkhinchi"
           git config user.email "narendrakhinchi20@gmail.com"
-          git add android/app/src/main/java android/app/src/main/assets/lesson-manifest.json pwa/public/kanji pwa/public/manifest.json pwa/public/lessons
+          git add android/app/src/main/java android/app/src/main/assets/lesson-manifest.json pwa/public/kanji pwa/public/manifest.json pwa/public/lessons pwa/scripts/build-pwa.sh
           if git diff --cached --quiet; then
             echo "No new changes to sync."
           else
             git commit -m "Auto-sync updates from AI Studio"
             git push origin main
+          fi
+
+      - name: Patch firebase-hosting.yml lesson count check (-eq 26 to -ge 26) if permitted
+        working-directory: main-repo
+        run: |
+          if [ -f ".github/workflows/firebase-hosting.yml" ] && grep -q -- "-eq 26" ".github/workflows/firebase-hosting.yml"; then
+            sed -i 's/-eq 26/-ge 26/g; s/26 lesson files present/26+ lesson files present/g' .github/workflows/firebase-hosting.yml
+            git add .github/workflows/firebase-hosting.yml
+            if ! git diff --cached --quiet; then
+              git commit -m "Allow 26+ vocab lessons in Firebase Hosting verify step"
+              if ! git push origin main; then
+                echo "::warning::SYNC_PAT lacks workflow scope to update .github/workflows/firebase-hosting.yml. Change -eq 26 to -ge 26 on line 34 directly on GitHub."
+                git reset --hard HEAD~1
+              fi
+            fi
           fi
