@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "lessonNumber": 28,
+  "title": "Lesson 28",
+  "version": 1,
+  "words": [
+    {
+      "id": "28_1",
+      "japanese": "うれます [パンが〜]",
+      "romaji": "uremasu [pan ga ~]",
+      "meaning": "[bread] sell; be sold"
+    },
+    {
+      "id": "28_2",
+      "japanese": "おどります",
+      "romaji": "odorimasu",
+      "meaning": "dance"
+    },
+    {
+      "id": "28_3",
+      "japanese": "かみます",
+      "romaji": "kamimasu",
+      "meaning": "chew; bite"
+    },
+    {
+      "id": "28_4",
+      "japanese": "えらびます",
+      "romaji": "erabimasu",
+      "meaning": "choose"
+    },
+    {
+      "id": "28_5",
+      "japanese": "ちがいます",
+      "romaji": "chigaimasu",
+      "meaning": "be different"
+    },
+    {
+      "id": "28_6",
+      "japanese": "かよいます [だいがくに〜]",
+      "romaji": "kayoimasu [daigaku ni ~]",
+      "meaning": "go to and from [university]"
+    },
+    {
+      "id": "28_7",
+      "japanese": "メモします",
+      "romaji": "memo shimasu",
+      "meaning": "take a memo"
+    },
+    {
+      "id": "28_8",
+      "japanese": "まじめ[な]",
+      "romaji": "majime [na]",
+      "meaning": "serious (for work/study)"
+    },
+    {
+      "id": "28_9",
+      "japanese": "ねっしん[な]",
+      "romaji": "nesshin [na]",
+      "meaning": "earnest; hardworker"
+    },
+    {
+      "id": "28_10",
+      "japanese": "やさしい",
+      "romaji": "yasashii",
+      "meaning": "gentle; kind"
+    },
+    {
+      "id": "28_11",
+      "japanese": "えらい",
+      "romaji": "erai",
+      "meaning": "great; admirable"
+    },
+    {
+      "id": "28_12",
+      "japanese": "ちょうど いい",
+      "romaji": "choudo ii",
+      "meaning": "proper; just right"
+    },
+    {
+      "id": "28_13",
+      "japanese": "しゅうかん",
+      "romaji": "shuukan",
+      "meaning": "custom"
+    },
+    {
+      "id": "28_14",
+      "japanese": "けいけん",
+      "romaji": "keiken",
+      "meaning": "experience"
+    },
+    {
+      "id": "28_15",
+      "japanese": "ちから",
+      "romaji": "chikara",
+      "meaning": "power"
+    },
+    {
+      "id": "28_16",
+      "japanese": "にんき",
+      "romaji": "ninki",
+      "meaning": "popularity ([がくせいに] 〜が あります: be popular [with students])"
+    },
+    {
+      "id": "28_17",
+      "japanese": "かたち",
+      "romaji": "katachi",
+      "meaning": "form; shape"
+    },
+    {
+      "id": "28_18",
+      "japanese": "いろ",
+      "romaji": "iro",
+      "meaning": "color"
+    },
+    {
+      "id": "28_19",
+      "japanese": "あじ",
+      "romaji": "aji",
+      "meaning": "taste"
+    },
+    {
+      "id": "28_20",
+      "japanese": "ガム",
+      "romaji": "gamu",
+      "meaning": "chewing gum"
+    },
+    {
+      "id": "28_21",
+      "japanese": "しなもの",
+      "romaji": "shinamono",
+      "meaning": "goods"
+    },
+    {
+      "id": "28_22",
+      "japanese": "ねだん",
+      "romaji": "nedan",
+      "meaning": "price"
+    },
+    {
+      "id": "28_23",
+      "japanese": "きゅうりょう",
+      "romaji": "kyuuryou",
+      "meaning": "salary"
+    },
+    {
+      "id": "28_24",
+      "japanese": "ボーナス",
+      "romaji": "boonasu",
+      "meaning": "bonus"
+    },
+    {
+      "id": "28_25",
+      "japanese": "ばんぐみ",
+      "romaji": "bangumi",
+      "meaning": "program"
+    },
+    {
+      "id": "28_26",
+      "japanese": "ドラマ",
+      "romaji": "dorama",
+      "meaning": "drama"
+    },
+    {
+      "id": "28_27",
+      "japanese": "しょうせつ",
+      "romaji": "shousetsu",
+      "meaning": "novel"
+    },
+    {
+      "id": "28_28",
+      "japanese": "しょうせつか",
+      "romaji": "shousetsuka",
+      "meaning": "novelist"
+    },
+    {
+      "id": "28_29",
+      "japanese": "かしゅ",
+      "romaji": "kashu",
+      "meaning": "singer"
+    },
+    {
+      "id": "28_30",
+      "japanese": "かんりにん",
+      "romaji": "kanrinin",
+      "meaning": "janitor; caretaker; house or building caretaker"
+    },
+    {
+      "id": "28_31",
+      "japanese": "むすこ",
+      "romaji": "musuko",
+      "meaning": "(my) son"
+    },
+    {
+      "id": "28_32",
+      "japanese": "むすこさん",
+      "romaji": "musukosan",
+      "meaning": "(someone else's) son"
+    },
+    {
+      "id": "28_33",
+      "japanese": "むすめ",
+      "romaji": "musume",
+      "meaning": "(my) daughter"
+    },
+    {
+      "id": "28_34",
+      "japanese": "むすめさん",
+      "romaji": "musumesan",
+      "meaning": "(someone else's) daughter"
+    },
+    {
+      "id": "28_35",
+      "japanese": "じぶん",
+      "romaji": "jibun",
+      "meaning": "oneself"
+    },
+    {
+      "id": "28_36",
+      "japanese": "しょうらい",
+      "romaji": "shourai",
+      "meaning": "future"
+    },
+    {
+      "id": "28_37",
+      "japanese": "しばらく",
+      "romaji": "shibaraku",
+      "meaning": "a little while"
+    },
+    {
+      "id": "28_38",
+      "japanese": "たいてい",
+      "romaji": "taitei",
+      "meaning": "usually; mostly"
+    },
+    {
+      "id": "28_39",
+      "japanese": "それに",
+      "romaji": "soreni",
+      "meaning": "in addition"
+    },
+    {
+      "id": "28_40",
+      "japanese": "それで",
+      "romaji": "sorede",
+      "meaning": "and so"
+    },
+    {
+      "id": "28_41",
+      "japanese": "[ちょっと] おねがいが あるんですが。",
+      "romaji": "[chotto] onegai ga arundesu ga.",
+      "meaning": "I have a favor to ask."
+    },
+    {
+      "id": "28_42",
+      "japanese": "ホームステイ",
+      "romaji": "hoomusutei",
+      "meaning": "homestay"
+    },
+    {
+      "id": "28_43",
+      "japanese": "かいわ",
+      "romaji": "kaiwa",
+      "meaning": "conversation"
+    },
+    {
+      "id": "28_44",
+      "japanese": "おしゃべりします",
+      "romaji": "oshaberi shimasu",
+      "meaning": "chat"
+    },
+    {
+      "id": "28_45",
+      "japanese": "おしらせ",
+      "romaji": "oshirase",
+      "meaning": "notice"
+    },
+    {
+      "id": "28_46",
+      "japanese": "ひにち",
+      "romaji": "hinichi",
+      "meaning": "date"
+    },
+    {
+      "id": "28_47",
+      "japanese": "ど",
+      "romaji": "do",
+      "meaning": "Saturday"
+    },
+    {
+      "id": "28_48",
+      "japanese": "たいいくかん",
+      "romaji": "taiikukan",
+      "meaning": "gymnasium"
+    },
+    {
+      "id": "28_49",
+      "japanese": "むりょう",
+      "romaji": "muryou",
+      "meaning": "free of charge"
+    }
+  ]
+}
