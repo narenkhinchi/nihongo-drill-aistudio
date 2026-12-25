@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import com.nihongo.vocabdrill.model.ThemeMode
 import com.nihongo.vocabdrill.viewmodel.ChapterFilter
@@ -166,6 +167,40 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                     }
                 }
                 item {
+                    val levels = listOf("N5", "N4", "N3", "N2", "N1")
+                    val selectedLevel by viewModel.selectedLevel.collectAsState()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        levels.forEach { level ->
+                            val isSelected = selectedLevel == level
+                            Surface(
+                                onClick = { viewModel.selectLevel(level) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(44.dp)
+                                    .testTag("vocab_level_tab_$level"),
+                                shape = RoundedCornerShape(13.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(
+                                    1.2.dp,
+                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                )
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = level,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                item {
                     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Search, null, Modifier.size(20.dp))
@@ -203,12 +238,50 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                 } else item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("Lessons", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        val selectedLevel by viewModel.selectedLevel.collectAsState()
+                        Text(
+                            text = "$selectedLevel · ${lessons.size} lessons",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(Modifier.width(8.dp))
                         IconButton(onClick = { viewModel.refreshLessons(true) }, enabled = !library.refreshing,
                             modifier = Modifier.testTag("btn_refresh_lessons")) {
                             if (library.refreshing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             else Icon(Icons.Default.Refresh, "Check for new lessons")
                         }
                         TextButton(onClick = viewModel::startQuickRandomDrill, modifier = Modifier.testTag("btn_quick_random_drill")) { Text("Quick drill") }
+                    }
+                }
+                if (lessons.isEmpty() && filter != ChapterFilter.FAVORITES) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(28.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                val selectedLevel by viewModel.selectedLevel.collectAsState()
+                                Text(
+                                    text = "No lessons in $selectedLevel yet",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    text = "Lessons for $selectedLevel are coming soon in future textbook updates.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
                 library.refreshError?.let { message -> item {

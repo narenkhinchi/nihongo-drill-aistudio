@@ -54,6 +54,15 @@ class NihongoViewModel @JvmOverloads constructor(
     private val _chapterFilter = MutableStateFlow(ChapterFilter.ALL)
     val chapterFilter: StateFlow<ChapterFilter> = _chapterFilter.asStateFlow()
 
+    private val _selectedLevel = MutableStateFlow("N5")
+    val selectedLevel: StateFlow<String> = _selectedLevel.asStateFlow()
+
+    fun selectLevel(level: String) {
+        _selectedLevel.value = level
+    }
+
+    fun getLevelForLesson(lessonNumber: Int): String = if (lessonNumber <= 25) "N5" else "N4"
+
     val lessonLibrary = lessonRepo.library
     val allLessons: List<LessonInfo> get() = lessonRepo.getAllLessons()
     fun refreshLessons(force: Boolean = false) { viewModelScope.launch { lessonRepo.refresh(force) } }
@@ -62,13 +71,10 @@ class NihongoViewModel @JvmOverloads constructor(
     fun canStartLesson(number: Int) = lessonLibrary.value.isDownloaded(number)
 
     val filteredLessons: StateFlow<List<LessonInfo>> = combine(
-        _searchQuery,
-        _chapterFilter,
-        userProgress,
-        appSettings,
-        lessonLibrary
-    ) { query, filter, progress, settings, library ->
-        var list = library.lessons
+        combine(_searchQuery, _chapterFilter, _selectedLevel) { query, filter, level -> Triple(query, filter, level) },
+        combine(userProgress, appSettings, lessonLibrary) { progress, settings, library -> Triple(progress, settings, library) }
+    ) { (query, filter, selectedLevel), (progress, settings, library) ->
+        var list = library.lessons.filter { getLevelForLesson(it.lessonNumber) == selectedLevel }
 
         // Apply tab filter
         list = when (filter) {
@@ -84,7 +90,7 @@ class NihongoViewModel @JvmOverloads constructor(
             }
         }
 
-        if (settings.hideOtherLessons) list = allLessons.filter { it.lessonNumber == settings.currentLessonNumber }
+        if (settings.hideOtherLessons) list = allLessons.filter { it.lessonNumber == settings.currentLessonNumber && getLevelForLesson(it.lessonNumber) == selectedLevel }
 
         // Apply search query
         if (query.isNotBlank()) {
