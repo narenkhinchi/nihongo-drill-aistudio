@@ -37,6 +37,7 @@ object StrokeDataProvider {
   // Normalized coordinates (0f..100f)
   fun getStrokesForKanji(character: String): List<StrokeSegment> {
     remoteStrokes[character]?.takeIf { it.isNotEmpty() }?.let { return it }
+    KanjiLesson6Strokes.getStrokes(character)?.let { return it }
     return when (character) {
       "日" -> listOf(
         StrokeSegment(
@@ -411,6 +412,7 @@ object StrokeDataProvider {
 
   fun getGuidance(character: String): KanjiGuidance {
     remoteGuidance[character]?.let { return it }
+    KanjiLesson6Strokes.getGuidance(character)?.let { return it }
     return when (character) {
       "日" -> KanjiGuidance(
         rule = "Enclosing Rule: Fill inside before closing the bottom",

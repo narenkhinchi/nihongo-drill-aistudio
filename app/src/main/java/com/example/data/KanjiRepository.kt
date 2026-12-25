@@ -488,6 +488,14 @@ object KanjiRepository {
       kanjiList = lesson3Kanji
     ),
     KanjiLesson(
+      id = "N5_L6",
+      lessonNumber = 6,
+      title = "Lesson 6",
+      subtitle = "",
+      level = "N5",
+      kanjiList = KanjiLesson6Data.lesson6Kanji
+    ),
+    KanjiLesson(
       id = "N4_L1",
       lessonNumber = 1,
       title = "Lesson 1",
@@ -718,6 +726,8 @@ object KanjiRepository {
     if (!remoteFound.isNullOrEmpty()) return remoteFound
     val found = lesson1Vocabulary.filter { it.kanjiNumber == kanjiNumber }
     if (found.isNotEmpty()) return found
+    val foundL6 = KanjiLesson6Data.lesson6Vocabulary.filter { it.kanjiNumber == kanjiNumber }
+    if (foundL6.isNotEmpty()) return foundL6
     val k = allKanjiAcrossLevels.find { it.number == kanjiNumber } ?: return emptyList()
     val reading = k.kunReadings.firstOrNull() ?: k.onReadingsDisplay.firstOrNull() ?: ""
     return listOf(Vocabulary(kanjiNumber, k.character, reading, k.meaning.lowercase()))

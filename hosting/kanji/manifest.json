@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": 12,
+  "contentVersion": 13,
   "lessons": [
     {
       "id": "N5_L1",
@@ -46,6 +46,15 @@
       "subtitle": "Combined Meanings & Nature",
       "version": 2,
       "path": "kanji/lesson-05.json"
+    },
+    {
+      "id": "N5_L6",
+      "level": "N5",
+      "lessonNumber": 6,
+      "title": "Lesson 6",
+      "subtitle": "",
+      "version": 1,
+      "path": "kanji/lesson-06.json"
     }
   ],
   "storiesPath": "kanji/stories.json",

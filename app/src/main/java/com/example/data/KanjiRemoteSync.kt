@@ -264,9 +264,7 @@ object KanjiRemoteSync {
     val lessonNumber = root.optInt("lesson", meta.optInt("lessonNumber", 1))
     val id = meta.optString("id", "").ifBlank { "${level}_L$lessonNumber" }
     val title = meta.optString("title", "").ifBlank { "Lesson $lessonNumber" }
-    val subtitle = meta.optString("subtitle", root.optString("subtitle", "")).ifBlank {
-      root.optString("title", "Basic Kanji").substringAfter("—", "Kanji Lesson").trim()
-    }
+    val subtitle = if (meta.has("subtitle")) meta.optString("subtitle", "") else root.optString("subtitle", "")
 
     val kanjiArr = root.getJSONArray("kanji")
     val kanjiList = mutableListOf<Kanji>()

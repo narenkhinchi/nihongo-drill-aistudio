@@ -1,0 +1,342 @@
+{
+  "schema_version": "1.0",
+  "level": "N5",
+  "lesson": 6,
+  "title": "Lesson 6",
+  "subtitle": "",
+  "source": "Basic Kanji Book, Lesson 6 (#56–#65); user-provided CSV",
+  "kanji": [
+    {
+      "number": 56,
+      "kanji": "目",
+      "meaning": "Eye; Item",
+      "kun_readings": ["め"],
+      "on_readings": ["モク"],
+      "on_readings_display": ["もく"],
+      "stroke_count": 5,
+      "stroke_descriptions": [
+        "1. Left vertical side top to bottom",
+        "2. Top bar across and right vertical side down",
+        "3. Upper inner horizontal bar",
+        "4. Lower inner horizontal bar",
+        "5. Bottom closing horizontal bar"
+      ],
+      "examples": [
+        { "word": "目", "reading": "め", "meaning": "an eye" },
+        { "word": "目上", "reading": "め・うえ", "meaning": "one’s superiors" },
+        { "word": "目次", "reading": "もく・じ", "meaning": "a table of contents" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↓", "description": "Left vertical side", "points": [[30, 16], [30, 84]] },
+        { "step": 2, "arrow": "↴", "description": "Top & right side", "points": [[30, 16], [70, 16], [70, 84]] },
+        { "step": 3, "arrow": "→", "description": "Upper inner bar", "points": [[30, 38], [70, 38]] },
+        { "step": 4, "arrow": "→", "description": "Lower inner bar", "points": [[30, 60], [70, 60]] },
+        { "step": 5, "arrow": "→", "description": "Bottom closing bar", "points": [[30, 82], [70, 82]] }
+      ],
+      "guidance": {
+        "rule": "Draw the outer frame first, fill the two inner bars, close the bottom last",
+        "tips": ["Keep all three horizontal spaces evenly sized", "1. Left side → 2. Top & right → 3-4. Inner bars → 5. Close"]
+      }
+    },
+    {
+      "number": 57,
+      "kanji": "耳",
+      "meaning": "Ear",
+      "kun_readings": ["みみ"],
+      "on_readings": ["ジ"],
+      "on_readings_display": ["じ"],
+      "stroke_count": 6,
+      "stroke_descriptions": [
+        "1. Wide top horizontal bar",
+        "2. Left vertical side down",
+        "3. Upper inner horizontal bar",
+        "4. Lower inner horizontal bar",
+        "5. Bottom angled bar sweeping up-right",
+        "6. Long right vertical pillar through bottom bar"
+      ],
+      "examples": [
+        { "word": "耳", "reading": "みみ", "meaning": "an ear" },
+        { "word": "耳鼻科", "reading": "じ・び・か", "meaning": "study of the nose and ears (otorhinology)" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "→", "description": "Top horizontal bar", "points": [[18, 18], [82, 18]] },
+        { "step": 2, "arrow": "↓", "description": "Left vertical side", "points": [[32, 18], [32, 68]] },
+        { "step": 3, "arrow": "→", "description": "Upper inner bar", "points": [[32, 35], [68, 35]] },
+        { "step": 4, "arrow": "→", "description": "Lower inner bar", "points": [[32, 52], [68, 52]] },
+        { "step": 5, "arrow": "↗", "description": "Bottom angled bar", "points": [[16, 74], [48, 68], [80, 62]] },
+        { "step": 6, "arrow": "↓", "description": "Right vertical pillar", "points": [[68, 18], [68, 88]] }
+      ],
+      "guidance": {
+        "rule": "Top bar, left side & inner bars first, rising base bar, long right pillar last",
+        "tips": ["Tilt stroke 5 slightly upward to the right", "Extend stroke 6 past the bottom angled bar"]
+      }
+    },
+    {
+      "number": 58,
+      "kanji": "手",
+      "meaning": "Hand",
+      "kun_readings": ["て", "た"],
+      "on_readings": ["ズ"],
+      "on_readings_display": ["ず"],
+      "stroke_count": 4,
+      "stroke_descriptions": [
+        "1. Top short sweep from right to left",
+        "2. Middle shorter horizontal bar",
+        "3. Wide lower horizontal bar",
+        "4. Center curved vertical stem with bottom-left hook"
+      ],
+      "examples": [
+        { "word": "手", "reading": "て", "meaning": "a hand" },
+        { "word": "手紙", "reading": "て・がみ", "meaning": "a letter" },
+        { "word": "上手", "reading": "じょう・ず", "meaning": "skillful" },
+        { "word": "下手", "reading": "へ・た", "meaning": "unskillful" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↙", "description": "Top sweep left", "points": [[70, 14], [50, 20], [28, 24]] },
+        { "step": 2, "arrow": "→", "description": "Upper horizontal bar", "points": [[24, 38], [76, 38]] },
+        { "step": 3, "arrow": "→", "description": "Long lower bar", "points": [[14, 56], [86, 56]] },
+        { "step": 4, "arrow": "↓", "description": "Center stem & hook", "points": [[50, 20], [52, 46], [52, 78], [50, 86], [41, 78]] }
+      ],
+      "guidance": {
+        "rule": "Draw the top sweep and both horizontal bars first, then finish with the curved hooked stem",
+        "tips": ["Stroke 3 is the widest horizontal bar", "Curve stroke 4 slightly and finish with a crisp upward-left hook"]
+      }
+    },
+    {
+      "number": 59,
+      "kanji": "足",
+      "meaning": "Leg · Pair; Suffice",
+      "kun_readings": ["あし", "た-りる"],
+      "on_readings": [],
+      "on_readings_display": [],
+      "stroke_count": 7,
+      "stroke_descriptions": [
+        "1. Top 口: left side slanted slightly inward",
+        "2. Top 口: top bar and right side down",
+        "3. Top 口: bottom closing bar",
+        "4. Center vertical stem straight down",
+        "5. Short horizontal arm to the right",
+        "6. Left short curved sweep downward",
+        "7. Long sweeping right leg from left to right"
+      ],
+      "examples": [
+        { "word": "足", "reading": "あし", "meaning": "a leg" },
+        { "word": "足りる", "reading": "た・りる", "meaning": "to be enough" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↓", "description": "Top 口 left side", "points": [[32, 16], [36, 38]] },
+        { "step": 2, "arrow": "↴", "description": "Top 口 top & right", "points": [[32, 16], [68, 16], [64, 38]] },
+        { "step": 3, "arrow": "→", "description": "Top 口 close bottom", "points": [[36, 38], [64, 38]] },
+        { "step": 4, "arrow": "↓", "description": "Center stem", "points": [[50, 38], [50, 78]] },
+        { "step": 5, "arrow": "→", "description": "Short right arm", "points": [[50, 56], [72, 56]] },
+        { "step": 6, "arrow": "↙", "description": "Left leg sweep", "points": [[34, 54], [26, 72], [16, 86]] },
+        { "step": 7, "arrow": "↘", "description": "Right long foot sweep", "points": [[28, 68], [50, 78], [70, 84], [88, 86]] }
+      ],
+      "guidance": {
+        "rule": "Complete top 口 (1-3), center stem & side arm (4-5), then left & long right foot (6-7)",
+        "tips": ["Keep the upper 口 compact in the top third", "Glide stroke 7 smoothly out to the bottom-right corner"]
+      }
+    },
+    {
+      "number": 60,
+      "kanji": "雨",
+      "meaning": "Rain",
+      "kun_readings": ["あめ"],
+      "on_readings": ["ウ"],
+      "on_readings_display": ["う"],
+      "stroke_count": 8,
+      "stroke_descriptions": [
+        "1. Top horizontal sky bar",
+        "2. Left vertical outer frame",
+        "3. Upper frame bar, right pillar & bottom hook",
+        "4. Center vertical spine down",
+        "5. Upper-left raindrop",
+        "6. Lower-left raindrop",
+        "7. Upper-right raindrop",
+        "8. Lower-right raindrop"
+      ],
+      "examples": [
+        { "word": "雨", "reading": "あめ", "meaning": "rain" },
+        { "word": "雨天", "reading": "う・てん", "meaning": "rainy weather" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "→", "description": "Top sky bar", "points": [[20, 18], [80, 18]] },
+        { "step": 2, "arrow": "↓", "description": "Left outer side", "points": [[18, 34], [18, 84]] },
+        { "step": 3, "arrow": "↴", "description": "Frame top, right & hook", "points": [[18, 34], [82, 34], [82, 82], [73, 75]] },
+        { "step": 4, "arrow": "↓", "description": "Center vertical spine", "points": [[50, 18], [50, 84]] },
+        { "step": 5, "arrow": "↘", "description": "Upper-left raindrop", "points": [[28, 46], [38, 54]] },
+        { "step": 6, "arrow": "↘", "description": "Lower-left raindrop", "points": [[28, 64], [38, 72]] },
+        { "step": 7, "arrow": "↘", "description": "Upper-right raindrop", "points": [[60, 46], [70, 54]] },
+        { "step": 8, "arrow": "↘", "description": "Lower-right raindrop", "points": [[60, 64], [70, 72]] }
+      ],
+      "guidance": {
+        "rule": "Sky bar, window frame, center spine, then four raindrops (left top-bottom, right top-bottom)",
+        "tips": ["Draw both left raindrops (5-6) before the right raindrops (7-8)", "Keep raindrops angled evenly down-right"]
+      }
+    },
+    {
+      "number": 61,
+      "kanji": "竹",
+      "meaning": "Bamboo",
+      "kun_readings": ["たけ"],
+      "on_readings": [],
+      "on_readings_display": [],
+      "stroke_count": 6,
+      "stroke_descriptions": [
+        "1. Left half: diagonal sweep down-left",
+        "2. Left half: short horizontal branch",
+        "3. Left half: vertical stem straight down",
+        "4. Right half: diagonal sweep down-left",
+        "5. Right half: short horizontal branch",
+        "6. Right half: vertical stem with bottom-left hook"
+      ],
+      "examples": [
+        { "word": "竹", "reading": "たけ", "meaning": "a bamboo" },
+        { "word": "竹田", "reading": "たけ・だ", "meaning": "Japanese name" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↙", "description": "Left top sweep", "points": [[34, 14], [24, 36], [14, 52]] },
+        { "step": 2, "arrow": "→", "description": "Left horizontal bar", "points": [[24, 36], [46, 36]] },
+        { "step": 3, "arrow": "↓", "description": "Left vertical stem", "points": [[34, 36], [34, 86]] },
+        { "step": 4, "arrow": "↙", "description": "Right top sweep", "points": [[68, 14], [58, 36], [48, 52]] },
+        { "step": 5, "arrow": "→", "description": "Right horizontal bar", "points": [[58, 36], [86, 36]] },
+        { "step": 6, "arrow": "↓", "description": "Right stem & hook", "points": [[72, 36], [72, 82], [70, 88], [61, 80]] }
+      ],
+      "guidance": {
+        "rule": "Complete the left bamboo stalk (1-3), then the taller right stalk ending in a hook (4-6)",
+        "tips": ["Keep the right stalk slightly longer with a hook at the bottom", "Start both horizontal bars from the sweep line"]
+      }
+    },
+    {
+      "number": 62,
+      "kanji": "米",
+      "meaning": "Rice; (For America)",
+      "kun_readings": ["こめ"],
+      "on_readings": ["ベイ"],
+      "on_readings_display": ["べい"],
+      "stroke_count": 6,
+      "stroke_descriptions": [
+        "1. Upper-left short angled stroke",
+        "2. Upper-right short diagonal sweep",
+        "3. Wide center horizontal bar",
+        "4. Center vertical trunk top to bottom",
+        "5. Lower-left curved sweep",
+        "6. Lower-right curved sweep"
+      ],
+      "examples": [
+        { "word": "米", "reading": "こめ", "meaning": "rice" },
+        { "word": "米国", "reading": "べい・こく", "meaning": "U.S.A." }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↘", "description": "Upper-left dot", "points": [[26, 24], [36, 36]] },
+        { "step": 2, "arrow": "↙", "description": "Upper-right sweep", "points": [[74, 22], [62, 36]] },
+        { "step": 3, "arrow": "→", "description": "Center horizontal bar", "points": [[16, 48], [84, 48]] },
+        { "step": 4, "arrow": "↓", "description": "Center vertical trunk", "points": [[50, 14], [50, 88]] },
+        { "step": 5, "arrow": "↙", "description": "Lower-left sweep", "points": [[50, 48], [34, 68], [16, 84]] },
+        { "step": 6, "arrow": "↘", "description": "Lower-right sweep", "points": [[50, 48], [66, 68], [84, 84]] }
+      ],
+      "guidance": {
+        "rule": "Upper two grains first (1-2), then draw 木 below them (3-6)",
+        "tips": ["Keep the upper grains above the horizontal bar", "Balance left and right bottom sweeps symmetrically"]
+      }
+    },
+    {
+      "number": 63,
+      "kanji": "貝",
+      "meaning": "Shellfish",
+      "kun_readings": ["かい"],
+      "on_readings": [],
+      "on_readings_display": [],
+      "stroke_count": 7,
+      "stroke_descriptions": [
+        "1. Box left vertical side",
+        "2. Box top bar and right vertical side",
+        "3. Box upper inner bar",
+        "4. Box lower inner bar",
+        "5. Box bottom closing bar",
+        "6. Lower-left sweeping leg",
+        "7. Lower-right angled leg"
+      ],
+      "examples": [
+        { "word": "貝", "reading": "かい", "meaning": "a shellfish" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↓", "description": "Box left side", "points": [[28, 16], [28, 66]] },
+        { "step": 2, "arrow": "↴", "description": "Box top & right", "points": [[28, 16], [72, 16], [72, 66]] },
+        { "step": 3, "arrow": "→", "description": "Upper inner bar", "points": [[28, 32], [72, 32]] },
+        { "step": 4, "arrow": "→", "description": "Lower inner bar", "points": [[28, 49], [72, 49]] },
+        { "step": 5, "arrow": "→", "description": "Bottom closing bar", "points": [[28, 66], [72, 66]] },
+        { "step": 6, "arrow": "↙", "description": "Left leg sweep", "points": [[40, 74], [28, 82], [18, 88]] },
+        { "step": 7, "arrow": "↘", "description": "Right leg sweep", "points": [[60, 74], [72, 82], [82, 88]] }
+      ],
+      "guidance": {
+        "rule": "Complete the upper 目 frame (1-5), then add two wide legs underneath (6-7)",
+        "tips": ["Steps 1-5 are identical to 目", "Keep strokes 6 and 7 separated and symmetric"]
+      }
+    },
+    {
+      "number": 64,
+      "kanji": "石",
+      "meaning": "Stone",
+      "kun_readings": ["いし"],
+      "on_readings": ["セキ"],
+      "on_readings_display": ["せき"],
+      "stroke_count": 5,
+      "stroke_descriptions": [
+        "1. Wide top horizontal bar",
+        "2. Long curved diagonal sweep down-left",
+        "3. Lower 口: left vertical side",
+        "4. Lower 口: top bar and right vertical side",
+        "5. Lower 口: bottom closing bar"
+      ],
+      "examples": [
+        { "word": "石", "reading": "いし", "meaning": "a stone" },
+        { "word": "石川", "reading": "いし・かわ", "meaning": "Japanese name" },
+        { "word": "石油", "reading": "せき・ゆ", "meaning": "petroleum, oil" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "→", "description": "Top horizontal bar", "points": [[16, 20], [84, 20]] },
+        { "step": 2, "arrow": "↙", "description": "Diagonal sweep left", "points": [[46, 20], [36, 44], [24, 62], [14, 72]] },
+        { "step": 3, "arrow": "↓", "description": "Lower 口 left side", "points": [[36, 52], [36, 84]] },
+        { "step": 4, "arrow": "↴", "description": "Lower 口 top & right", "points": [[36, 52], [78, 52], [78, 84]] },
+        { "step": 5, "arrow": "→", "description": "Lower 口 close bottom", "points": [[36, 82], [78, 82]] }
+      ],
+      "guidance": {
+        "rule": "Top bar & cliff sweep first (1-2), then tuck 口 beneath the overhang (3-5)",
+        "tips": ["Start stroke 2 near the center of stroke 1", "Keep the lower 口 nested neatly inside the right half"]
+      }
+    },
+    {
+      "number": 65,
+      "kanji": "糸",
+      "meaning": "Thread; String",
+      "kun_readings": ["いと"],
+      "on_readings": [],
+      "on_readings_display": [],
+      "stroke_count": 6,
+      "stroke_descriptions": [
+        "1. Upper angled coil down-left then across",
+        "2. Lower wider coil down-left then across",
+        "3. Small right locking dot downward",
+        "4. Center vertical stem straight down",
+        "5. Lower-left short sweeping stroke",
+        "6. Lower-right short dot/sweep"
+      ],
+      "examples": [
+        { "word": "糸", "reading": "いと", "meaning": "thread" }
+      ],
+      "strokes": [
+        { "step": 1, "arrow": "↙", "description": "Upper coil bend", "points": [[48, 14], [36, 28], [32, 33], [48, 32]] },
+        { "step": 2, "arrow": "↙", "description": "Lower coil bend", "points": [[62, 22], [44, 40], [28, 54], [68, 50]] },
+        { "step": 3, "arrow": "↘", "description": "Right locking dot", "points": [[62, 40], [74, 56]] },
+        { "step": 4, "arrow": "↓", "description": "Center vertical stem", "points": [[50, 52], [50, 88]] },
+        { "step": 5, "arrow": "↙", "description": "Bottom-left sweep", "points": [[34, 64], [24, 74], [18, 82]] },
+        { "step": 6, "arrow": "↘", "description": "Bottom-right sweep", "points": [[66, 64], [76, 74], [82, 82]] }
+      ],
+      "guidance": {
+        "rule": "Wind the two top thread loops (1-2), lock with the dot (3), then draw 小 below (4-6)",
+        "tips": ["Keep the upper coil smaller than the lower coil", "Tilt stroke 2 slightly upward as it crosses right"]
+      }
+    }
+  ]
+}
