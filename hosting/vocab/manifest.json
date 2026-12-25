@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contentVersion": 4,
+  "contentVersion": 5,
   "lessons": [
     {
       "lessonNumber": 1,
@@ -253,6 +253,15 @@
       "path": "lessons/lesson-28.json",
       "sha256": "989ff7efbe607b609b8b263a09b4968b0fb41e90f569cc32bd771275e56187b7",
       "sizeBytes": 6514
+    },
+    {
+      "lessonNumber": 29,
+      "title": "Lesson 29",
+      "version": 1,
+      "wordCount": 46,
+      "path": "lessons/lesson-29.json",
+      "sha256": "4fc98430029b9458fb78bf860d5924feb257490bdccd0c6741e98c0266fce694",
+      "sizeBytes": 6783
     }
   ]
 }

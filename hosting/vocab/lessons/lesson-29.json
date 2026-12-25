@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "lessonNumber": 29,
+  "title": "Lesson 29",
+  "version": 1,
+  "words": [
+    {
+      "id": "29_1",
+      "japanese": "あきます [ドアが〜]",
+      "romaji": "akimasu [doa ga ~]",
+      "meaning": "[a door] open"
+    },
+    {
+      "id": "29_2",
+      "japanese": "しまります [ドアが〜]",
+      "romaji": "shimarimasu [doa ga ~]",
+      "meaning": "[a door] close, shut"
+    },
+    {
+      "id": "29_3",
+      "japanese": "つきます [でんきが〜]",
+      "romaji": "tsukimasu [denki ga ~]",
+      "meaning": "[a light] come on"
+    },
+    {
+      "id": "29_4",
+      "japanese": "きえます [でんきが〜]",
+      "romaji": "kiemasu [denki ga ~]",
+      "meaning": "[a light] go off, disappear"
+    },
+    {
+      "id": "29_5",
+      "japanese": "こみます [みちが〜]",
+      "romaji": "komimasu [michi ga ~]",
+      "meaning": "[a road] get crowded"
+    },
+    {
+      "id": "29_6",
+      "japanese": "すきます [みちが〜]",
+      "romaji": "sukimasu [michi ga ~]",
+      "meaning": "[a road] get empty"
+    },
+    {
+      "id": "29_7",
+      "japanese": "こわれます [いすが〜]",
+      "romaji": "kowaremasu [isu ga ~]",
+      "meaning": "[a chair] break"
+    },
+    {
+      "id": "29_8",
+      "japanese": "われます [コップが〜]",
+      "romaji": "waremasu [koppu ga ~]",
+      "meaning": "[a glass] break, smash"
+    },
+    {
+      "id": "29_9",
+      "japanese": "おれます [きが〜]",
+      "romaji": "oremasu [ki ga ~]",
+      "meaning": "[a tree] break, snap"
+    },
+    {
+      "id": "29_10",
+      "japanese": "やぶれます [かみが〜]",
+      "romaji": "yaburemasu [kami ga ~]",
+      "meaning": "[the paper] tear"
+    },
+    {
+      "id": "29_11",
+      "japanese": "よごれます [ふくが〜]",
+      "romaji": "yogoremasu [fuku ga ~]",
+      "meaning": "[the clothes] get dirty"
+    },
+    {
+      "id": "29_12",
+      "japanese": "つきます [ポケットが〜]",
+      "romaji": "tsukimasu [poketto ga ~]",
+      "meaning": "[a pocket] be attached"
+    },
+    {
+      "id": "29_13",
+      "japanese": "はずれます [ボタンが〜]",
+      "romaji": "hazuremasu [botan ga ~]",
+      "meaning": "[a button] be undone"
+    },
+    {
+      "id": "29_14",
+      "japanese": "とまります [エレベーターが〜]",
+      "romaji": "tomarimasu [erebeetaa ga ~]",
+      "meaning": "[an elevator] stop"
+    },
+    {
+      "id": "29_15",
+      "japanese": "まちがえます",
+      "romaji": "machigaemasu",
+      "meaning": "make a mistake (use with を)"
+    },
+    {
+      "id": "29_16",
+      "japanese": "おとします",
+      "romaji": "otoshimasu",
+      "meaning": "drop, lose (use with を)"
+    },
+    {
+      "id": "29_17",
+      "japanese": "かかります [かぎが〜]",
+      "romaji": "kakarimasu [kagi ga ~]",
+      "meaning": "be locked"
+    },
+    {
+      "id": "29_18",
+      "japanese": "[お]さら",
+      "romaji": "[o]sara",
+      "meaning": "plate, dish"
+    },
+    {
+      "id": "29_19",
+      "japanese": "[お]ちゃわん",
+      "romaji": "[o]chawan",
+      "meaning": "rice bowl"
+    },
+    {
+      "id": "29_20",
+      "japanese": "コップ",
+      "romaji": "koppu",
+      "meaning": "glass (vessel)"
+    },
+    {
+      "id": "29_21",
+      "japanese": "ガラス",
+      "romaji": "garasu",
+      "meaning": "glass (material)"
+    },
+    {
+      "id": "29_22",
+      "japanese": "ふくろ",
+      "romaji": "fukuro",
+      "meaning": "bag"
+    },
+    {
+      "id": "29_23",
+      "japanese": "さいふ",
+      "romaji": "saifu",
+      "meaning": "wallet, purse"
+    },
+    {
+      "id": "29_24",
+      "japanese": "えだ",
+      "romaji": "eda",
+      "meaning": "branch, twig"
+    },
+    {
+      "id": "29_25",
+      "japanese": "えきいん",
+      "romaji": "ekiin",
+      "meaning": "station employee"
+    },
+    {
+      "id": "29_26",
+      "japanese": "この へん",
+      "romaji": "kono hen",
+      "meaning": "this neighborhood, around here"
+    },
+    {
+      "id": "29_27",
+      "japanese": "〜へん",
+      "romaji": "~hen",
+      "meaning": "the place around ~"
+    },
+    {
+      "id": "29_28",
+      "japanese": "このくらい",
+      "romaji": "kono kurai",
+      "meaning": "about this size"
+    },
+    {
+      "id": "29_29",
+      "japanese": "おさきに しつれいします",
+      "romaji": "osaki ni shitsurei shimasu",
+      "meaning": "Leaving before you."
+    },
+    {
+      "id": "29_30",
+      "japanese": "おさきに どうぞ。",
+      "romaji": "osaki ni douzo.",
+      "meaning": "After you./Go ahead, please."
+    },
+    {
+      "id": "29_31",
+      "japanese": "[ああ、] よかった。",
+      "romaji": "[aa,] yokatta.",
+      "meaning": "Thank goodness! (used to express a feeling of relief)"
+    },
+    {
+      "id": "29_32",
+      "japanese": "いまの でんしゃ",
+      "romaji": "ima no densha",
+      "meaning": "the train which has just left"
+    },
+    {
+      "id": "29_33",
+      "japanese": "わすれもの",
+      "romaji": "wasuremono",
+      "meaning": "things left behind, lost property"
+    },
+    {
+      "id": "29_34",
+      "japanese": "〜がわ",
+      "romaji": "~gawa",
+      "meaning": "~ side"
+    },
+    {
+      "id": "29_35",
+      "japanese": "ポケット",
+      "romaji": "poketto",
+      "meaning": "pocket"
+    },
+    {
+      "id": "29_36",
+      "japanese": "おぼえて いません。",
+      "romaji": "oboete imasen.",
+      "meaning": "I don't remember."
+    },
+    {
+      "id": "29_37",
+      "japanese": "あみだな",
+      "romaji": "amidana",
+      "meaning": "rack"
+    },
+    {
+      "id": "29_38",
+      "japanese": "たしか",
+      "romaji": "tashika",
+      "meaning": "I suppose, if I am correct"
+    },
+    {
+      "id": "29_39",
+      "japanese": "じしん",
+      "romaji": "jishin",
+      "meaning": "earthquake"
+    },
+    {
+      "id": "29_40",
+      "japanese": "かべ",
+      "romaji": "kabe",
+      "meaning": "wall"
+    },
+    {
+      "id": "29_41",
+      "japanese": "はり",
+      "romaji": "hari",
+      "meaning": "hands (of a clock)"
+    },
+    {
+      "id": "29_42",
+      "japanese": "さします",
+      "romaji": "sashimasu",
+      "meaning": "point"
+    },
+    {
+      "id": "29_43",
+      "japanese": "えきまえ",
+      "romaji": "ekimae",
+      "meaning": "the area in front of a station"
+    },
+    {
+      "id": "29_44",
+      "japanese": "たおれます",
+      "romaji": "taoremasu",
+      "meaning": "fall down"
+    },
+    {
+      "id": "29_45",
+      "japanese": "にし",
+      "romaji": "nishi",
+      "meaning": "west"
+    },
+    {
+      "id": "29_46",
+      "japanese": "ほう / ほうこう",
+      "romaji": "hou / houkou",
+      "meaning": "direction"
+    }
+  ]
+}

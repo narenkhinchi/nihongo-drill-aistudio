@@ -39,6 +39,8 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
     val lessons by viewModel.filteredLessons.collectAsState()
     val search by viewModel.searchQuery.collectAsState()
     val filter by viewModel.chapterFilter.collectAsState()
+    val selectedLevel by viewModel.selectedLevel.collectAsState()
+    val levelCatalog = library.catalog.filter { viewModel.getLevelForLesson(it.number) == selectedLevel }
     val settings by viewModel.appSettings.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
     val listState = rememberLazyListState()
@@ -156,7 +158,7 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                 item {
                     Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
                         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Completed" to "${progress.completedLessons.count { number -> library.catalog.any { it.number == number } }}/${library.catalog.size}", "Accuracy" to "${progress.overallAccuracy}%",
+                            listOf("Completed" to "${progress.completedLessons.count { number -> levelCatalog.any { it.number == number } }}/${levelCatalog.size}", "Accuracy" to "${progress.overallAccuracy}%",
                                 "Practiced" to "${progress.totalPracticedQuestions}").forEach { (label, value) ->
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -168,7 +170,6 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                 }
                 item {
                     val levels = listOf("N5", "N4", "N3", "N2", "N1")
-                    val selectedLevel by viewModel.selectedLevel.collectAsState()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -226,7 +227,7 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                 if (!settings.hideOtherLessons) item {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ChapterFilter.entries.forEach { choice -> FilterChip(selected = filter == choice,
-                            onClick = { viewModel.setChapterFilter(choice) }, label = { Text(if (choice == ChapterFilter.ALL) "All (${library.catalog.size})" else choice.label) }) }
+                            onClick = { viewModel.setChapterFilter(choice) }, label = { Text(if (choice == ChapterFilter.ALL) "All (${levelCatalog.size})" else choice.label) }) }
                     }
                 }
                 if (filter == ChapterFilter.FAVORITES) item {
@@ -238,7 +239,6 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                 } else item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("Lessons", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        val selectedLevel by viewModel.selectedLevel.collectAsState()
                         Text(
                             text = "$selectedLevel · ${lessons.size} lessons",
                             style = MaterialTheme.typography.bodySmall,
@@ -268,7 +268,6 @@ fun ChapterSelectScreen(viewModel: NihongoViewModel, onStartQuiz: (Int) -> Unit,
                                     .padding(28.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                val selectedLevel by viewModel.selectedLevel.collectAsState()
                                 Text(
                                     text = "No lessons in $selectedLevel yet",
                                     style = MaterialTheme.typography.titleMedium,
