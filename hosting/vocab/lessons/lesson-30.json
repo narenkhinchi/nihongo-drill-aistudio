@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "lessonNumber": 30,
+  "title": "Lesson 30",
+  "version": 1,
+  "words": [
+    {
+      "id": "30_1",
+      "japanese": "はります",
+      "romaji": "harimasu",
+      "meaning": "paste"
+    },
+    {
+      "id": "30_2",
+      "japanese": "かけます",
+      "romaji": "kakemasu",
+      "meaning": "hang"
+    },
+    {
+      "id": "30_3",
+      "japanese": "かざります",
+      "romaji": "kazarimasu",
+      "meaning": "decorate"
+    },
+    {
+      "id": "30_4",
+      "japanese": "ならべます",
+      "romaji": "narabemasu",
+      "meaning": "line up"
+    },
+    {
+      "id": "30_5",
+      "japanese": "うえます",
+      "romaji": "uemasu",
+      "meaning": "plant"
+    },
+    {
+      "id": "30_6",
+      "japanese": "もどします",
+      "romaji": "modoshimasu",
+      "meaning": "return, put ~ back"
+    },
+    {
+      "id": "30_7",
+      "japanese": "まとめます",
+      "romaji": "matomemasu",
+      "meaning": "complete; summarize, put together"
+    },
+    {
+      "id": "30_8",
+      "japanese": "かたづけます / かたづきます ~ じどし",
+      "romaji": "katazukemasu / katazukimasu ~ jidoshi",
+      "meaning": "put things in order, tidy up"
+    },
+    {
+      "id": "30_9",
+      "japanese": "しまいます / おきます",
+      "romaji": "shimaimasu / okimasu",
+      "meaning": "put"
+    },
+    {
+      "id": "30_10",
+      "japanese": "きめます",
+      "romaji": "kimemasu",
+      "meaning": "decide"
+    },
+    {
+      "id": "30_11",
+      "japanese": "しらせます",
+      "romaji": "shirasemasu",
+      "meaning": "inform"
+    },
+    {
+      "id": "30_12",
+      "japanese": "そうだんします",
+      "romaji": "soudan shimasu",
+      "meaning": "consult, discuss"
+    },
+    {
+      "id": "30_13",
+      "japanese": "よしゅうします",
+      "romaji": "yoshuu shimasu",
+      "meaning": "prepare one's lesson"
+    },
+    {
+      "id": "30_14",
+      "japanese": "ふくしゅうします",
+      "romaji": "fukushuu shimasu",
+      "meaning": "review one's lesson"
+    },
+    {
+      "id": "30_15",
+      "japanese": "そのままに します",
+      "romaji": "sonomama ni shimasu",
+      "meaning": "leave things as they are"
+    },
+    {
+      "id": "30_16",
+      "japanese": "おこさん",
+      "romaji": "okosan",
+      "meaning": "(someone else's) child"
+    },
+    {
+      "id": "30_17",
+      "japanese": "じゅぎょう",
+      "romaji": "jugyou",
+      "meaning": "class"
+    },
+    {
+      "id": "30_18",
+      "japanese": "こうぎ",
+      "romaji": "kougi",
+      "meaning": "lecture"
+    },
+    {
+      "id": "30_19",
+      "japanese": "ミーティング",
+      "romaji": "miitingu",
+      "meaning": "meeting"
+    },
+    {
+      "id": "30_20",
+      "japanese": "よてい",
+      "romaji": "yotei",
+      "meaning": "plan, schedule"
+    },
+    {
+      "id": "30_21",
+      "japanese": "おしらせ",
+      "romaji": "oshirase",
+      "meaning": "notice"
+    },
+    {
+      "id": "30_22",
+      "japanese": "あんないしょ",
+      "romaji": "annaisho",
+      "meaning": "guide book"
+    },
+    {
+      "id": "30_23",
+      "japanese": "カレンダー",
+      "romaji": "karendaa",
+      "meaning": "calendar"
+    },
+    {
+      "id": "30_24",
+      "japanese": "ポスター",
+      "romaji": "posutaa",
+      "meaning": "poster"
+    },
+    {
+      "id": "30_25",
+      "japanese": "ごみばこ",
+      "romaji": "gomibako",
+      "meaning": "trash can, dustbin"
+    },
+    {
+      "id": "30_26",
+      "japanese": "にんぎょう",
+      "romaji": "ningyou",
+      "meaning": "doll"
+    },
+    {
+      "id": "30_27",
+      "japanese": "かびん",
+      "romaji": "kabin",
+      "meaning": "vase"
+    },
+    {
+      "id": "30_28",
+      "japanese": "かがみ",
+      "romaji": "kagami",
+      "meaning": "mirror"
+    },
+    {
+      "id": "30_29",
+      "japanese": "ひきだし",
+      "romaji": "hikidashi",
+      "meaning": "drawer"
+    },
+    {
+      "id": "30_30",
+      "japanese": "げんかん",
+      "romaji": "genkan",
+      "meaning": "entrance hall"
+    },
+    {
+      "id": "30_31",
+      "japanese": "ろうか",
+      "romaji": "rouka",
+      "meaning": "corridor, hallway"
+    },
+    {
+      "id": "30_32",
+      "japanese": "かべ",
+      "romaji": "kabe",
+      "meaning": "wall"
+    },
+    {
+      "id": "30_33",
+      "japanese": "いけ",
+      "romaji": "ike",
+      "meaning": "pond"
+    },
+    {
+      "id": "30_34",
+      "japanese": "こうばん",
+      "romaji": "kouban",
+      "meaning": "police box"
+    },
+    {
+      "id": "30_35",
+      "japanese": "もとの ところ",
+      "romaji": "moto no tokoro",
+      "meaning": "original place"
+    },
+    {
+      "id": "30_36",
+      "japanese": "まわり",
+      "romaji": "mawari",
+      "meaning": "round, around"
+    },
+    {
+      "id": "30_37",
+      "japanese": "まんなか",
+      "romaji": "mannaka",
+      "meaning": "center"
+    },
+    {
+      "id": "30_38",
+      "japanese": "すみ",
+      "romaji": "sumi",
+      "meaning": "corner"
+    },
+    {
+      "id": "30_39",
+      "japanese": "まだ",
+      "romaji": "mada",
+      "meaning": "still"
+    },
+    {
+      "id": "30_40",
+      "japanese": "〜ほど",
+      "romaji": "~hodo",
+      "meaning": "about ~"
+    },
+    {
+      "id": "30_41",
+      "japanese": "よていひょう",
+      "romaji": "yoteihyou",
+      "meaning": "schedule"
+    },
+    {
+      "id": "30_42",
+      "japanese": "ごくろうさま。",
+      "romaji": "gokurousama.",
+      "meaning": "Thank you for your hard work. (used by a superior or older person to express appreciation for a subordinate's work)"
+    },
+    {
+      "id": "30_43",
+      "japanese": "きぼう",
+      "romaji": "kibou",
+      "meaning": "hope, request"
+    },
+    {
+      "id": "30_44",
+      "japanese": "なにか ごきぼうが ありますか。",
+      "romaji": "nanika gokibou ga arimasu ka.",
+      "meaning": "Do you have any requests?"
+    },
+    {
+      "id": "30_45",
+      "japanese": "ミュージカル",
+      "romaji": "myuujikaru",
+      "meaning": "musical"
+    },
+    {
+      "id": "30_46",
+      "japanese": "それは いいですね。",
+      "romaji": "sore wa ii desu ne.",
+      "meaning": "That's a good idea./That sounds nice."
+    },
+    {
+      "id": "30_47",
+      "japanese": "ブロードウェイ",
+      "romaji": "buroodowei",
+      "meaning": "Broadway"
+    },
+    {
+      "id": "30_48",
+      "japanese": "まるい",
+      "romaji": "marui",
+      "meaning": "round"
+    },
+    {
+      "id": "30_49",
+      "japanese": "つき",
+      "romaji": "tsuki",
+      "meaning": "moon"
+    },
+    {
+      "id": "30_50",
+      "japanese": "ある〜",
+      "romaji": "aru ~",
+      "meaning": "one ~, a certain ~ (e.g. あるひ = one day · あるばん = one evening · あるひと = a certain person)"
+    },
+    {
+      "id": "30_51",
+      "japanese": "ちきゅう",
+      "romaji": "chikyuu",
+      "meaning": "earth"
+    },
+    {
+      "id": "30_52",
+      "japanese": "うれしい",
+      "romaji": "ureshii",
+      "meaning": "glad, happy"
+    },
+    {
+      "id": "30_53",
+      "japanese": "いや[な]",
+      "romaji": "iya[na]",
+      "meaning": "hateful, disagreeable"
+    },
+    {
+      "id": "30_54",
+      "japanese": "すると",
+      "romaji": "suruto",
+      "meaning": "and then"
+    },
+    {
+      "id": "30_55",
+      "japanese": "めが さめます",
+      "romaji": "me ga samemasu",
+      "meaning": "wake up"
+    }
+  ]
+}

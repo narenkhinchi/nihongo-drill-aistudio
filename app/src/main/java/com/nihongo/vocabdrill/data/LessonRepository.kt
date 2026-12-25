@@ -64,7 +64,7 @@ class LessonRepository(
     private fun load(context: Context): LessonLibrary {
         val bundled = LessonJson.manifest(context.assets.open("lesson-manifest.json").use { it.readBytes() })
         val cached = runCatching { LessonJson.manifest(manifestFile.readFully()) }.getOrDefault(emptyList())
-        val installed = bundled.filter { it.number in 1..3 || it.number == 29 }.associate { remote ->
+        val installed = bundled.filter { it.number in 1..3 || it.number == 29 || it.number == 30 }.associate { remote ->
             remote.number to InstalledLesson(remote, LessonsDataProvider.getVocabForLesson(remote.number))
         }.filterValues { it.words.isNotEmpty() }.toMutableMap()
         directory.listFiles()?.map { it.name.removeSuffix(".bak").removeSuffix(".new") }
