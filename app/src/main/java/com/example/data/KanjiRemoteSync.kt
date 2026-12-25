@@ -287,9 +287,9 @@ object KanjiRemoteSync {
         }
         .ifBlank { rawMeaning }
 
-      val kunList = item.optJSONArray("kun_readings")?.toStringList()
+      val kunList = (item.optJSONArray("kun_readings")?.toStringList()
         ?: item.optJSONArray("kunReadings")?.toStringList()
-        ?: emptyList()
+        ?: emptyList()).map { if (it == "す-きな") "す-き" else it }
       val onList = item.optJSONArray("on_readings")?.toStringList()
         ?: item.optJSONArray("onReadings")?.toStringList()
         ?: emptyList()
@@ -320,8 +320,20 @@ object KanjiRemoteSync {
       if (examplesArr != null) {
         for (j in 0 until examplesArr.length()) {
           val ex = examplesArr.optJSONObject(j) ?: continue
-          val word = ex.optString("word", "").trim()
-          val reading = ex.optString("reading", "").trim()
+          val rawWord = ex.optString("word", "").trim()
+          val rawReading = ex.optString("reading", "").trim()
+          val word = when (rawWord) {
+            "好きな" -> "好き"
+            "上手な" -> "上手"
+            "大切な" -> "大切"
+            else -> rawWord
+          }
+          val reading = when (rawReading) {
+            "す・きな" -> "す・き"
+            "じょう・ず・な" -> "じょう・ず"
+            "たい・せつ・な" -> "たい・せつ"
+            else -> rawReading
+          }
           val exMeaning = ex.optString("meaning", "").trim()
           if (word.isNotBlank()) {
             vocabList.add(Vocabulary(number, word, reading, exMeaning))

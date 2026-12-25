@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -36,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Pause
@@ -54,6 +56,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,6 +70,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,9 +84,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.data.KanjiLesson
 import com.example.data.KanjiRepository
+import com.example.ui.components.HiddenQuizWordsBottomSheet
 import com.example.ui.components.InteractiveStoryParagraph
+import com.example.ui.components.KanjiQuizGenerator
+import com.example.ui.components.KanjiQuizQuestion
 import com.example.ui.components.StoryKanjiBottomSheet
 import com.example.ui.components.StoryKanjiLookupResult
 import com.example.ui.components.buildStoryKanjiIndex
@@ -96,6 +107,7 @@ import com.example.ui.theme.SoftPurpleBorder
 import com.example.ui.theme.SoftPurplePillBg
 import com.example.ui.theme.isKanjiDarkTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val QuizGreen = Color(0xFF009D73)
 private val QuizOrange = Color(0xFFFF9900)
@@ -1641,27 +1653,44 @@ fun KanjiReadingScreen(
 fun KanjiQuizScreen(
   selectedLevel: String,
   lessonsForLevel: List<KanjiLesson>,
+  contentVersion: Int = 0,
+  hiddenQuizWords: Set<String> = emptySet(),
+  deletedQuizWords: Set<String> = emptySet(),
+  onHideQuizWord: (String) -> Unit = {},
+  onUnhideQuizWord: (String) -> Unit = {},
+  onUnhideAllQuizWords: (Set<String>?) -> Unit = {},
+  onDeleteQuizWord: (String) -> Unit = {},
   onBack: () -> Unit,
   onPlayAudio: (String) -> Unit,
   onQuizCompleted: (Int, Set<Int>) -> Unit,
   modifier: Modifier = Modifier
 ) {
+  val coroutineScope = rememberCoroutineScope()
+  val snackbarHostState = remember { SnackbarHostState() }
+
   // Step 1: Lesson Selection state (user can pick 1 lesson, multiple lessons, or All Lessons)
   var selectedLessonIds by remember(selectedLevel, lessonsForLevel) {
     mutableStateOf(lessonsForLevel.map { it.id }.toSet())
   }
   var isQuizStarted by remember { mutableStateOf(false) }
 
+  // Hidden quiz words sheet & Delete confirmation dialog state
+  var showHiddenWordsSheet by remember { mutableStateOf(false) }
+  var isHiddenSheetScoped by remember { mutableStateOf(false) }
+  var pendingDeleteQuestion by remember { mutableStateOf<KanjiQuizQuestion?>(null) }
+
   // Quiz session state
   var quizSessionKey by remember { mutableIntStateOf(0) }
   var currentQuestionIndex by remember { mutableIntStateOf(0) }
   var isFinished by remember { mutableStateOf(false) }
 
-  // Per-question state tracking (supports both MCQ mode and "Options Hidden" recall mode + Prev/Next)
-  val selectedOptionsMap = remember(quizSessionKey) { mutableStateMapOf<Int, String>() }
-  val meaningRevealedMap = remember(quizSessionKey) { mutableStateMapOf<Int, Boolean>() }
+  // Per-question state tracking keyed by question.id so hiding a word never shifts score/state
+  val selectedOptionsMap = remember(quizSessionKey) { mutableStateMapOf<String, String>() }
+  val meaningRevealedMap = remember(quizSessionKey) { mutableStateMapOf<String, Boolean>() }
+  val readingRevealedMap = remember(quizSessionKey) { mutableStateMapOf<String, Boolean>() }
   // questionResultMap: true = correct, false = wrong
-  val questionResultMap = remember(quizSessionKey) { mutableStateMapOf<Int, Boolean>() }
+  val questionResultMap = remember(quizSessionKey) { mutableStateMapOf<String, Boolean>() }
+  var pendingAutoAdvanceQuestionId by remember(quizSessionKey) { mutableStateOf<String?>(null) }
 
   // "Hide Options" / "Options Hidden" mode & Recall Timer (3s / 5s) matching Vocab Start Drill
   var hideMcqOptions by remember { mutableStateOf(false) }
@@ -1693,8 +1722,82 @@ fun KanjiQuizScreen(
     lessonsForLevel.filter { selectedLessonIds.contains(it.id) }
   }
 
-  val selectedKanjiPool = remember(selectedLessons) {
-    selectedLessons.flatMap { it.kanjiList }
+  val selectedRawQuizPool = remember(lessonsForLevel, selectedLessons, contentVersion) {
+    KanjiQuizGenerator.buildQuestions(lessonsForLevel, selectedLessons)
+  }
+
+  val selectedAvailableQuizPool = remember(selectedRawQuizPool, deletedQuizWords) {
+    selectedRawQuizPool.filterNot { deletedQuizWords.contains(it.fullWord) }
+  }
+
+  val selectedQuizPool = remember(selectedAvailableQuizPool, hiddenQuizWords) {
+    selectedAvailableQuizPool.filterNot { hiddenQuizWords.contains(it.fullWord) }
+  }
+
+  val selectedHiddenQuestions = remember(selectedAvailableQuizPool, hiddenQuizWords) {
+    selectedAvailableQuizPool.filter { hiddenQuizWords.contains(it.fullWord) }
+  }
+
+  val lessonRawQuestions = remember(lessonsForLevel, contentVersion, deletedQuizWords) {
+    lessonsForLevel.associate { lesson ->
+      val nonDeleted = KanjiQuizGenerator.buildQuestions(lessonsForLevel, listOf(lesson))
+        .filterNot { deletedQuizWords.contains(it.fullWord) }
+      lesson.id to nonDeleted
+    }
+  }
+
+  val allLevelQuizPool = remember(lessonsForLevel, contentVersion) {
+    KanjiQuizGenerator.buildQuestions(lessonsForLevel, lessonsForLevel)
+  }
+
+  val allLevelAvailableQuizPool = remember(allLevelQuizPool, deletedQuizWords) {
+    allLevelQuizPool.filterNot { deletedQuizWords.contains(it.fullWord) }
+  }
+
+  val allLevelHiddenQuestions = remember(allLevelAvailableQuizPool, hiddenQuizWords) {
+    allLevelAvailableQuizPool.filter { hiddenQuizWords.contains(it.fullWord) }
+  }
+
+  val allLevelVisibleCount = (allLevelAvailableQuizPool.size - allLevelHiddenQuestions.size).coerceAtLeast(0)
+
+  val levelDistractorPool = remember(lessonsForLevel, contentVersion) {
+    KanjiQuizGenerator.buildDistractorPool(lessonsForLevel)
+  }
+
+  val selectedLessonsSummary = remember(selectedLessons, isAllSelected) {
+    when {
+      isAllSelected -> "All Lessons"
+      selectedLessons.size == 1 -> selectedLessons.first().title
+      else -> selectedLessons.joinToString(", ") { "L${it.lessonNumber}" }
+    }
+  }
+
+  @Composable
+  fun RenderHiddenQuizSheet() {
+    if (!showHiddenWordsSheet) return
+    val canScope = !isAllSelected && selectedLessons.isNotEmpty()
+    val effectiveScoped = canScope && isHiddenSheetScoped
+    val itemsToShow = if (effectiveScoped) selectedHiddenQuestions else allLevelHiddenQuestions
+    HiddenQuizWordsBottomSheet(
+      level = selectedLevel,
+      items = itemsToShow,
+      scopedLabel = if (canScope) selectedLessonsSummary else null,
+      isScoped = effectiveScoped,
+      onToggleScope = if (canScope) {
+        { isHiddenSheetScoped = !isHiddenSheetScoped }
+      } else {
+        null
+      },
+      onUnhide = { word -> onUnhideQuizWord(word) },
+      onUnhideAll = {
+        if (effectiveScoped) {
+          onUnhideAllQuizWords(selectedHiddenQuestions.map { it.fullWord }.toSet())
+        } else {
+          onUnhideAllQuizWords(allLevelHiddenQuestions.map { it.fullWord }.toSet())
+        }
+      },
+      onDismiss = { showHiddenWordsSheet = false }
+    )
   }
 
   // Step 1 UI: Lesson Selector Screen before starting the quiz
@@ -1720,12 +1823,12 @@ fun KanjiQuizScreen(
           ) {
             Button(
               onClick = {
-                if (selectedKanjiPool.isNotEmpty()) {
+                if (selectedQuizPool.isNotEmpty()) {
                   resetQuizSession()
                   isQuizStarted = true
                 }
               },
-              enabled = selectedKanjiPool.isNotEmpty(),
+              enabled = selectedQuizPool.isNotEmpty(),
               modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 50.dp)
@@ -1740,9 +1843,11 @@ fun KanjiQuizScreen(
             ) {
               val buttonLabel = when {
                 selectedLessons.isEmpty() -> "Select at least 1 lesson"
-                isAllSelected -> "Start Quiz · All Lessons (${selectedKanjiPool.size} Kanji)"
-                selectedLessons.size == 1 -> "Start ${selectedLessons.first().title} Quiz (${selectedKanjiPool.size} Kanji)"
-                else -> "Start Quiz · ${selectedLessons.size} Lessons (${selectedKanjiPool.size} Kanji)"
+                selectedQuizPool.isEmpty() && selectedHiddenQuestions.isNotEmpty() -> "All words hidden · Unhide to start"
+                selectedQuizPool.isEmpty() && selectedAvailableQuizPool.isEmpty() -> "All words deleted on this device"
+                isAllSelected -> "Start Quiz · All Lessons (${selectedQuizPool.size} Words)"
+                selectedLessons.size == 1 -> "Start ${selectedLessons.first().title} Quiz (${selectedQuizPool.size} Words)"
+                else -> "Start Quiz · ${selectedLessons.size} Lessons (${selectedQuizPool.size} Words)"
               }
               Text(
                 text = buttonLabel,
@@ -1793,6 +1898,43 @@ fun KanjiQuizScreen(
               fontWeight = FontWeight.Medium,
               color = SecondaryText
             )
+          }
+
+          val hiddenTotal = allLevelHiddenQuestions.size
+          Surface(
+            onClick = {
+              isHiddenSheetScoped = false
+              showHiddenWordsSheet = true
+            },
+            shape = RoundedCornerShape(18.dp),
+            color = if (hiddenTotal > 0) BrandPurpleLight else CardSurface,
+            border = BorderStroke(
+              1.dp,
+              if (hiddenTotal > 0) BrandPurple.copy(alpha = 0.45f) else BorderOutline
+            ),
+            modifier = Modifier
+              .heightIn(min = 48.dp)
+              .testTag("quiz_setup_hidden_chip")
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+              Icon(
+                imageVector = Icons.Default.VisibilityOff,
+                contentDescription = "Manage hidden quiz words",
+                tint = if (hiddenTotal > 0) BrandPurple else SecondaryText,
+                modifier = Modifier.size(16.dp)
+              )
+              Text(
+                text = "Hidden ($hiddenTotal)",
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (hiddenTotal > 0) BrandPurple else SecondaryText,
+                maxLines = 1
+              )
+            }
           }
         }
 
@@ -1865,7 +2007,11 @@ fun KanjiQuizScreen(
                   )
                   Spacer(modifier = Modifier.height(2.dp))
                   Text(
-                    text = "Mix all $totalKanjiInLevel Kanji from $selectedLevel",
+                    text = if (allLevelHiddenQuestions.isNotEmpty()) {
+                      "Mix $allLevelVisibleCount words (${allLevelHiddenQuestions.size} hidden) in $selectedLevel"
+                    } else {
+                      "Mix $allLevelVisibleCount words across $totalKanjiInLevel Kanji in $selectedLevel"
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = SecondaryText
                   )
@@ -1873,19 +2019,29 @@ fun KanjiQuizScreen(
 
                 OutlinedButton(
                   onClick = {
-                    selectedLessonIds = allLessonIds
-                    resetQuizSession()
-                    isQuizStarted = true
+                    if (allLevelVisibleCount > 0) {
+                      selectedLessonIds = allLessonIds
+                      resetQuizSession()
+                      isQuizStarted = true
+                    } else if (allLevelHiddenQuestions.isNotEmpty()) {
+                      isHiddenSheetScoped = false
+                      showHiddenWordsSheet = true
+                    }
                   },
-                  modifier = Modifier.heightIn(min = 38.dp),
-                  border = BorderStroke(1.dp, BrandPurple),
+                  enabled = allLevelVisibleCount > 0 || allLevelHiddenQuestions.isNotEmpty(),
+                  modifier = Modifier.heightIn(min = 48.dp),
+                  border = BorderStroke(1.dp, if (allLevelVisibleCount > 0 || allLevelHiddenQuestions.isNotEmpty()) BrandPurple else BorderOutline),
                   colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = if (isAllSelected) BrandPurple else CardSurface,
                     contentColor = if (isAllSelected) Color.White else BrandPurple
                   )
                 ) {
                   Text(
-                    text = "Start All",
+                    text = when {
+                      allLevelVisibleCount > 0 -> "Start All"
+                      allLevelHiddenQuestions.isNotEmpty() -> "Unhide"
+                      else -> "Empty"
+                    },
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                   )
@@ -1995,8 +2151,16 @@ fun KanjiQuizScreen(
                       shape = RoundedCornerShape(6.dp),
                       color = BrandPurpleLight
                     ) {
+                      val rawForLesson = lessonRawQuestions[lesson.id].orEmpty()
+                      val hiddenForLesson = rawForLesson.count { hiddenQuizWords.contains(it.fullWord) }
+                      val visibleForLesson = (rawForLesson.size - hiddenForLesson).coerceAtLeast(0)
+                      val badgeLabel = when {
+                        rawForLesson.isEmpty() -> "All deleted"
+                        hiddenForLesson > 0 -> "$visibleForLesson words · $hiddenForLesson hidden"
+                        else -> "${lesson.kanjiList.size} kanji · $visibleForLesson words"
+                      }
                       Text(
-                        text = "${lesson.kanjiList.size} kanji",
+                        text = badgeLabel,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = BrandPurple,
@@ -2019,13 +2183,22 @@ fun KanjiQuizScreen(
 
                 Spacer(modifier = Modifier.width(8.dp))
 
+                val rawForLessonBtn = lessonRawQuestions[lesson.id].orEmpty()
+                val visibleForLessonBtn = rawForLessonBtn.count { !hiddenQuizWords.contains(it.fullWord) }
+                val hiddenForLessonBtn = rawForLessonBtn.count { hiddenQuizWords.contains(it.fullWord) }
                 OutlinedButton(
                   onClick = {
                     selectedLessonIds = setOf(lesson.id)
-                    resetQuizSession()
-                    isQuizStarted = true
+                    if (visibleForLessonBtn > 0) {
+                      resetQuizSession()
+                      isQuizStarted = true
+                    } else if (hiddenForLessonBtn > 0) {
+                      isHiddenSheetScoped = true
+                      showHiddenWordsSheet = true
+                    }
                   },
-                  modifier = Modifier.heightIn(min = 38.dp),
+                  enabled = visibleForLessonBtn > 0 || hiddenForLessonBtn > 0,
+                  modifier = Modifier.heightIn(min = 48.dp),
                   border = BorderStroke(1.dp, BorderOutline),
                   colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = CardSurface,
@@ -2033,7 +2206,11 @@ fun KanjiQuizScreen(
                   )
                 ) {
                   Text(
-                    text = "Quiz",
+                    text = when {
+                      visibleForLessonBtn > 0 -> "Quiz"
+                      hiddenForLessonBtn > 0 -> "Unhide"
+                      else -> "Empty"
+                    },
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold
                   )
@@ -2044,66 +2221,192 @@ fun KanjiQuizScreen(
         }
       }
     }
+    RenderHiddenQuizSheet()
     return
   }
 
   // Step 2 UI: Active Quiz for the selected lesson(s)
-  val questions = remember(quizSessionKey, selectedKanjiPool) {
-    val pool = if (selectedKanjiPool.isNotEmpty()) selectedKanjiPool else KanjiRepository.allKanjiAcrossLevels
-    pool.shuffled()
+  // Keep shuffle order stable for the session even as user hides or unhides words.
+  val sessionQuestions = remember(quizSessionKey, selectedLessons, contentVersion) {
+    selectedRawQuizPool.shuffled()
   }
 
-  val currentKanji = questions.getOrElse(currentQuestionIndex) { questions.first() }
-  val selectedOption = selectedOptionsMap[currentQuestionIndex]
-  val isMeaningRevealed = meaningRevealedMap[currentQuestionIndex] == true
-  val isQuestionAnswered = questionResultMap.containsKey(currentQuestionIndex)
-  val isAnsweredWrong = selectedOption != null && selectedOption != currentKanji.meaning
+  val questions = remember(sessionQuestions, hiddenQuizWords, deletedQuizWords) {
+    sessionQuestions.filterNot {
+      deletedQuizWords.contains(it.fullWord) || hiddenQuizWords.contains(it.fullWord)
+    }
+  }
 
-  val correctCount = questionResultMap.values.count { it }
-  val wrongCount = questionResultMap.values.count { !it }
+  // Graceful empty state when every word in the active quiz selection has been hidden or deleted
+  if (questions.isEmpty()) {
+    val hasHiddenInSelection = selectedHiddenQuestions.isNotEmpty()
+    Scaffold(
+      modifier = modifier
+        .fillMaxSize()
+        .background(MainBackground),
+      containerColor = MainBackground,
+      snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { innerPadding ->
+      Box(
+        modifier = Modifier
+          .fillMaxSize()
+          .padding(innerPadding)
+          .statusBarsPadding()
+          .padding(24.dp),
+        contentAlignment = Alignment.Center
+      ) {
+        Card(
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("quiz_all_words_hidden_card"),
+          shape = RoundedCornerShape(24.dp),
+          colors = CardDefaults.cardColors(containerColor = CardSurface),
+          border = BorderStroke(1.dp, BorderOutline)
+        ) {
+          Column(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 24.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+          ) {
+            Box(
+              modifier = Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .background(if (hasHiddenInSelection) BrandPurpleVeryLight else Color(0xFFFEE2E2)),
+              contentAlignment = Alignment.Center
+            ) {
+              Icon(
+                imageVector = if (hasHiddenInSelection) Icons.Default.VisibilityOff else Icons.Default.DeleteOutline,
+                contentDescription = null,
+                tint = if (hasHiddenInSelection) BrandPurple else Color(0xFFEF4444),
+                modifier = Modifier.size(28.dp)
+              )
+            }
+            Text(
+              text = if (hasHiddenInSelection) {
+                "All words in this quiz are hidden"
+              } else {
+                "No quiz words left"
+              },
+              fontSize = 18.sp,
+              fontWeight = FontWeight.Bold,
+              color = PrimaryText,
+              textAlign = TextAlign.Center
+            )
+            Text(
+              text = if (hasHiddenInSelection) {
+                "Unhide words anytime when they become relevant again."
+              } else {
+                "You deleted these quiz cards on this device. Reinstall the app to restore them."
+              },
+              fontSize = 13.5.sp,
+              color = SecondaryText,
+              textAlign = TextAlign.Center
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            if (hasHiddenInSelection) {
+              Button(
+                onClick = {
+                  isHiddenSheetScoped = !isAllSelected
+                  showHiddenWordsSheet = true
+                },
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .heightIn(min = 48.dp)
+                  .testTag("quiz_manage_hidden_empty_button"),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                  containerColor = BrandPurple,
+                  contentColor = Color.White
+                )
+              ) {
+                Text(
+                  text = "Manage Hidden Words (${allLevelHiddenQuestions.size})",
+                  fontWeight = FontWeight.Bold
+                )
+              }
+            }
+            OutlinedButton(
+              onClick = {
+                isQuizStarted = false
+                isFinished = false
+                currentQuestionIndex = 0
+              },
+              modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp),
+              shape = RoundedCornerShape(24.dp),
+              border = BorderStroke(1.dp, BorderOutline)
+            ) {
+              Text(
+                text = "Back to Lessons",
+                color = PrimaryText,
+                fontWeight = FontWeight.SemiBold
+              )
+            }
+          }
+        }
+      }
+    }
+    RenderHiddenQuizSheet()
+    return
+  }
 
-  val options = remember(quizSessionKey, currentQuestionIndex, questions) {
-    val levelPoolMeanings = lessonsForLevel
-      .flatMap { it.kanjiList }
-      .map { it.meaning }
-      .distinct()
-      .filter { it != currentKanji.meaning }
-      .shuffled()
-    val fallbackMeanings = KanjiRepository.allKanjiAcrossLevels
-      .map { it.meaning }
-      .distinct()
-      .filter { it != currentKanji.meaning && !levelPoolMeanings.contains(it) }
-      .shuffled()
-    val distractors = (levelPoolMeanings + fallbackMeanings).take(3)
-    (distractors + currentKanji.meaning).shuffled()
+  val safeQuestionIndex = currentQuestionIndex.coerceIn(0, questions.lastIndex)
+  if (safeQuestionIndex != currentQuestionIndex) {
+    LaunchedEffect(safeQuestionIndex) {
+      currentQuestionIndex = safeQuestionIndex
+    }
+  }
+
+  val currentQuestion = questions[safeQuestionIndex]
+  val currentQuestionId = currentQuestion.id
+  val selectedOption = selectedOptionsMap[currentQuestionId]
+  val isMeaningRevealed = meaningRevealedMap[currentQuestionId] == true
+  val isQuestionAnswered = questionResultMap.containsKey(currentQuestionId)
+  val isAnsweredWrong = selectedOption != null && selectedOption != currentQuestion.meaning
+
+  val activeQuestionIds = remember(questions) { questions.map { it.id }.toSet() }
+  val correctCount = questionResultMap.count { it.key in activeQuestionIds && it.value }
+  val wrongCount = questionResultMap.count { it.key in activeQuestionIds && !it.value }
+
+  val options = remember(quizSessionKey, currentQuestionId, levelDistractorPool) {
+    KanjiQuizGenerator.pickOptions(
+      correctMeaning = currentQuestion.meaning,
+      preferredPool = selectedRawQuizPool.map { it.meaning }.distinct(),
+      fallbackPool = levelDistractorPool
+    )
   }
 
   fun advanceToNextOrFinish(countUnansweredRecallAsCorrect: Boolean) {
-    if (countUnansweredRecallAsCorrect && hideMcqOptions && !questionResultMap.containsKey(currentQuestionIndex)) {
-      questionResultMap[currentQuestionIndex] = !isMeaningRevealed
+    if (countUnansweredRecallAsCorrect && hideMcqOptions && !questionResultMap.containsKey(currentQuestionId)) {
+      questionResultMap[currentQuestionId] = !isMeaningRevealed
     }
-    if (currentQuestionIndex < questions.size - 1) {
-      currentQuestionIndex++
+    if (safeQuestionIndex < questions.size - 1) {
+      currentQuestionIndex = safeQuestionIndex + 1
     } else {
-      val finalCorrect = questionResultMap.values.count { it }
+      val finalCorrect = questionResultMap.count { it.key in activeQuestionIds && it.value }
       val scorePercent = ((finalCorrect.toFloat() / questions.size.toFloat()) * 100).toInt()
-      onQuizCompleted(scorePercent, questions.map { it.number }.toSet())
+      onQuizCompleted(scorePercent, questions.map { it.kanjiNumber }.toSet())
       isFinished = true
     }
   }
 
-  // Auto-advance directly to the next question when the user selects the CORRECT option in MCQ mode
-  LaunchedEffect(selectedOption, currentQuestionIndex, quizSessionKey, hideMcqOptions) {
+  // Auto-advance directly to the next question only right after actively choosing the CORRECT option
+  LaunchedEffect(pendingAutoAdvanceQuestionId, currentQuestionId, quizSessionKey, hideMcqOptions) {
     if (hideMcqOptions) return@LaunchedEffect
-    val chosen = selectedOption ?: return@LaunchedEffect
-    if (chosen == currentKanji.meaning) {
-      delay(300)
+    if (pendingAutoAdvanceQuestionId != currentQuestionId) return@LaunchedEffect
+    delay(300)
+    if (pendingAutoAdvanceQuestionId == currentQuestionId) {
+      pendingAutoAdvanceQuestionId = null
       advanceToNextOrFinish(countUnansweredRecallAsCorrect = false)
     }
   }
 
   // Recall Timer (3s or 5s) when Options Hidden is active
-  LaunchedEffect(currentQuestionIndex, hideMcqOptions, timerSeconds, quizSessionKey, isFinished) {
+  LaunchedEffect(currentQuestionId, hideMcqOptions, timerSeconds, quizSessionKey, isFinished) {
     val secs = timerSeconds
     if (!hideMcqOptions || secs == null || isFinished) {
       timerRemainingSeconds = 0
@@ -2114,7 +2417,7 @@ fun KanjiQuizScreen(
   }
 
   LaunchedEffect(
-    currentQuestionIndex,
+    currentQuestionId,
     hideMcqOptions,
     timerSeconds,
     timerPaused,
@@ -2138,16 +2441,8 @@ fun KanjiQuizScreen(
     }
   }
 
-  val selectedLessonsSummary = remember(selectedLessons, isAllSelected) {
-    when {
-      isAllSelected -> "All Lessons"
-      selectedLessons.size == 1 -> selectedLessons.first().title
-      else -> selectedLessons.joinToString(", ") { "L${it.lessonNumber}" }
-    }
-  }
-
   val scrollState = rememberScrollState()
-  LaunchedEffect(currentQuestionIndex) {
+  LaunchedEffect(currentQuestionId) {
     scrollState.scrollTo(0)
   }
 
@@ -2156,90 +2451,83 @@ fun KanjiQuizScreen(
       .fillMaxSize()
       .background(MainBackground),
     containerColor = MainBackground,
+    snackbarHost = { SnackbarHost(snackbarHostState) },
     bottomBar = {
       if (!isFinished) {
-        if (hideMcqOptions) {
-          // Bottom Bar matching Vocab Start Drill screenshot: [ <- Prev ] and [ Next -> ]
-          Surface(
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-            color = CardSurface,
-            border = BorderStroke(1.dp, BorderOutline)
+        val showNextButton = hideMcqOptions || isQuestionAnswered
+        // Unified clean bottom bar: [ ← Prev ]   [ Next → ]
+        Surface(
+          shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+          color = CardSurface,
+          border = BorderStroke(1.dp, BorderOutline)
+        ) {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .navigationBarsPadding()
+              .padding(horizontal = 20.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
           ) {
-            Row(
+            OutlinedButton(
+              onClick = {
+                if (safeQuestionIndex > 0) {
+                  pendingAutoAdvanceQuestionId = null
+                  currentQuestionIndex = safeQuestionIndex - 1
+                }
+              },
+              enabled = safeQuestionIndex > 0,
+              shape = RoundedCornerShape(24.dp),
               modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-              horizontalArrangement = Arrangement.SpaceBetween,
-              verticalAlignment = Alignment.CenterVertically
+                .heightIn(min = 48.dp)
+                .testTag("btn_previous_question"),
+              border = BorderStroke(
+                1.dp,
+                if (safeQuestionIndex > 0) BorderOutline else BorderOutline.copy(alpha = 0.6f)
+              ),
+              colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = CardSurface,
+                contentColor = PrimaryText,
+                disabledContentColor = SecondaryText.copy(alpha = 0.4f)
+              )
             ) {
-              OutlinedButton(
-                onClick = {
-                  if (currentQuestionIndex > 0) {
-                    currentQuestionIndex--
-                  }
-                },
-                enabled = currentQuestionIndex > 0,
-                modifier = Modifier
-                  .heightIn(min = 48.dp)
-                  .testTag("btn_previous_question"),
-                border = BorderStroke(1.dp, BorderOutline),
-                colors = ButtonDefaults.outlinedButtonColors(
-                  containerColor = CardSurface,
-                  contentColor = PrimaryText,
-                  disabledContentColor = SecondaryText.copy(alpha = 0.45f)
-                )
-              ) {
-                Text("← Prev", fontWeight = FontWeight.SemiBold)
-              }
+              Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+              )
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("Prev", fontWeight = FontWeight.SemiBold)
+            }
 
+            if (showNextButton) {
               Button(
                 onClick = {
-                  advanceToNextOrFinish(countUnansweredRecallAsCorrect = true)
+                  pendingAutoAdvanceQuestionId = null
+                  advanceToNextOrFinish(countUnansweredRecallAsCorrect = hideMcqOptions)
                 },
+                shape = RoundedCornerShape(24.dp),
                 colors = ButtonDefaults.buttonColors(
                   containerColor = BrandPurple,
                   contentColor = Color.White
                 ),
                 modifier = Modifier
                   .heightIn(min = 48.dp)
-                  .testTag("btn_next_question")
+                  .testTag(if (hideMcqOptions) "btn_next_question" else "quiz_next_question_button")
               ) {
                 Text(
-                  text = if (currentQuestionIndex == questions.lastIndex) "Finish" else "Next →",
+                  text = if (safeQuestionIndex == questions.lastIndex) "Finish" else "Next",
                   fontWeight = FontWeight.Bold
                 )
+                if (safeQuestionIndex < questions.lastIndex) {
+                  Spacer(modifier = Modifier.width(4.dp))
+                  Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                  )
+                }
               }
-            }
-          }
-        } else if (isAnsweredWrong) {
-          // In MCQ mode, only show Next Question button when user answered WRONG
-          Surface(
-            color = MainBackground,
-            modifier = Modifier
-              .fillMaxWidth()
-              .navigationBarsPadding()
-              .padding(horizontal = 16.dp, vertical = 8.dp)
-          ) {
-            Button(
-              onClick = {
-                advanceToNextOrFinish(countUnansweredRecallAsCorrect = false)
-              },
-              modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
-                .testTag("quiz_next_question_button"),
-              shape = RoundedCornerShape(25.dp),
-              colors = ButtonDefaults.buttonColors(
-                containerColor = BrandPurple,
-                contentColor = Color.White
-              )
-            ) {
-              Text(
-                text = if (currentQuestionIndex < questions.size - 1) "Next Question" else "Finish Quiz",
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.5.sp
-              )
             }
           }
         }
@@ -2287,7 +2575,7 @@ fun KanjiQuizScreen(
             overflow = TextOverflow.Ellipsis
           )
           Text(
-            text = if (isFinished) "Quiz Completed" else "Question ${currentQuestionIndex + 1} of ${questions.size}",
+            text = if (isFinished) "Quiz Completed" else "Question ${safeQuestionIndex + 1} of ${questions.size}",
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = BrandPurple
@@ -2400,7 +2688,7 @@ fun KanjiQuizScreen(
       } else {
         // 2. Progress Bar
         LinearProgressIndicator(
-          progress = { (currentQuestionIndex + 1).toFloat() / questions.size.toFloat() },
+          progress = { (safeQuestionIndex + 1).toFloat() / questions.size.toFloat() },
           modifier = Modifier
             .fillMaxWidth()
             .height(6.dp)
@@ -2410,18 +2698,52 @@ fun KanjiQuizScreen(
           strokeCap = StrokeCap.Round
         )
 
-        // 3. Subtitle Row: Lesson name on left, "1 of 30" on right (matching Vocab Start Drill)
+        // 3. Subtitle Row: Lesson name on left, optional Hidden (N) pill in middle, "1 of 30" on right
         Row(
           modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
         ) {
           Text(
             text = selectedLessonsSummary,
             style = MaterialTheme.typography.bodySmall,
             color = SecondaryText
           )
+          if (allLevelHiddenQuestions.isNotEmpty()) {
+            Surface(
+              onClick = {
+                isHiddenSheetScoped = !isAllSelected && selectedHiddenQuestions.isNotEmpty()
+                showHiddenWordsSheet = true
+              },
+              shape = RoundedCornerShape(14.dp),
+              color = BrandPurpleLight,
+              border = BorderStroke(1.dp, BrandPurple.copy(alpha = 0.35f)),
+              modifier = Modifier
+                .heightIn(min = 32.dp)
+                .testTag("quiz_active_hidden_chip")
+            ) {
+              Row(
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+              ) {
+                Icon(
+                  imageVector = Icons.Default.VisibilityOff,
+                  contentDescription = "Manage hidden quiz words",
+                  tint = BrandPurple,
+                  modifier = Modifier.size(13.dp)
+                )
+                Text(
+                  text = "Hidden (${allLevelHiddenQuestions.size})",
+                  fontSize = 11.5.sp,
+                  fontWeight = FontWeight.Bold,
+                  color = BrandPurple
+                )
+              }
+            }
+          }
           Text(
-            text = "${currentQuestionIndex + 1} of ${questions.size}",
+            text = "${safeQuestionIndex + 1} of ${questions.size}",
             style = MaterialTheme.typography.bodySmall,
             color = SecondaryText
           )
@@ -2520,21 +2842,28 @@ fun KanjiQuizScreen(
           Column(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(horizontal = 20.dp, vertical = if (hideMcqOptions) 28.dp else 22.dp),
+              .padding(
+                start = 20.dp,
+                end = 20.dp,
+                top = 10.dp,
+                bottom = if (hideMcqOptions) 26.dp else 22.dp
+              ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
           ) {
-            if (hideMcqOptions && timerSeconds != null) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-              ) {
+            // Top control row inside prompt card: Lesson badge / Timer on left, Hide button on right
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              if (hideMcqOptions && timerSeconds != null) {
                 TextButton(
                   onClick = {
                     timerSeconds = null
                     timerPaused = true
-                  }
+                  },
+                  modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                   Text(
                     text = "Change timer (${timerSeconds}s)",
@@ -2542,8 +2871,24 @@ fun KanjiQuizScreen(
                     color = SecondaryText
                   )
                 }
+              } else {
+                Surface(
+                  shape = RoundedCornerShape(10.dp),
+                  color = CardSurfaceElevated,
+                  border = BorderStroke(1.dp, BorderOutline)
+                ) {
+                  Text(
+                    text = "Lesson ${currentQuestion.lessonNumber}",
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = SecondaryText,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                  )
+                }
+              }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                if (hideMcqOptions && timerSeconds != null) {
                   Text(
                     text = if (isMeaningRevealed || isQuestionAnswered) {
                       "Timer stopped"
@@ -2567,6 +2912,57 @@ fun KanjiQuizScreen(
                     )
                   }
                 }
+
+                // Hide this word from Kanji Quiz (with Undo snackbar)
+                IconButton(
+                  onClick = {
+                    val hiddenWord = currentQuestion
+                    val restoreIndex = safeQuestionIndex
+                    if (pendingAutoAdvanceQuestionId == hiddenWord.id) {
+                      pendingAutoAdvanceQuestionId = null
+                    }
+                    onHideQuizWord(hiddenWord.fullWord)
+                    if (safeQuestionIndex >= questions.size - 1 && safeQuestionIndex > 0) {
+                      currentQuestionIndex = safeQuestionIndex - 1
+                    }
+                    coroutineScope.launch {
+                      snackbarHostState.currentSnackbarData?.dismiss()
+                      val result = snackbarHostState.showSnackbar(
+                        message = "Hidden '${hiddenWord.displayWord}' from quiz",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Short
+                      )
+                      if (result == SnackbarResult.ActionPerformed) {
+                        onUnhideQuizWord(hiddenWord.fullWord)
+                        currentQuestionIndex = restoreIndex
+                      }
+                    }
+                  },
+                  modifier = Modifier.testTag("quiz_hide_word_button")
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.VisibilityOff,
+                    contentDescription = "Hide ${currentQuestion.displayWord} from quiz",
+                    tint = SecondaryText,
+                    modifier = Modifier.size(20.dp)
+                  )
+                }
+
+                // Delete this card locally on this device only (restored only if app is reinstalled)
+                IconButton(
+                  onClick = {
+                    timerPaused = true
+                    pendingDeleteQuestion = currentQuestion
+                  },
+                  modifier = Modifier.testTag("quiz_delete_word_button")
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.DeleteOutline,
+                    contentDescription = "Delete ${currentQuestion.displayWord} from quiz",
+                    tint = Color(0xFFEF4444).copy(alpha = 0.85f),
+                    modifier = Modifier.size(20.dp)
+                  )
+                }
               }
             }
 
@@ -2577,10 +2973,17 @@ fun KanjiQuizScreen(
               color = SecondaryText
             )
 
+            val wordFontSize = when {
+              currentQuestion.displayWord.length <= 1 -> if (hideMcqOptions) 58.sp else 52.sp
+              currentQuestion.displayWord.length <= 3 -> if (hideMcqOptions) 44.sp else 38.sp
+              currentQuestion.displayWord.length <= 5 -> if (hideMcqOptions) 34.sp else 30.sp
+              else -> if (hideMcqOptions) 28.sp else 25.sp
+            }
+
             if (hideMcqOptions) {
               Text(
-                text = currentKanji.character,
-                fontSize = 58.sp,
+                text = currentQuestion.displayWord,
+                fontSize = wordFontSize,
                 fontWeight = FontWeight.ExtraBold,
                 color = PrimaryText,
                 textAlign = TextAlign.Center,
@@ -2589,34 +2992,69 @@ fun KanjiQuizScreen(
             } else {
               Box(
                 modifier = Modifier
-                  .size(104.dp)
+                  .widthIn(min = 104.dp)
+                  .heightIn(min = 96.dp)
                   .clip(RoundedCornerShape(20.dp))
                   .background(BrandPurpleVeryLight)
                   .border(1.5.dp, SoftPurpleBorder, RoundedCornerShape(20.dp))
-                  .clickable { onPlayAudio(currentKanji.character) },
+                  .clickable { onPlayAudio(currentQuestion.fullWord) }
+                  .padding(horizontal = 24.dp, vertical = 16.dp),
                 contentAlignment = Alignment.Center
               ) {
                 Text(
-                  text = currentKanji.character,
-                  fontSize = 54.sp,
+                  text = currentQuestion.displayWord,
+                  fontSize = wordFontSize,
                   fontWeight = FontWeight.Bold,
-                  color = PrimaryText
+                  color = PrimaryText,
+                  textAlign = TextAlign.Center,
+                  modifier = Modifier.testTag("text_prompt_main")
                 )
               }
             }
 
-            val readings = (currentKanji.kunReadings + currentKanji.onReadingsDisplay).joinToString(" · ")
-            Text(
-              text = if (hideMcqOptions) "[$readings]" else readings,
-              fontSize = 15.5.sp,
-              fontWeight = FontWeight.SemiBold,
-              color = BrandPurple,
-              textAlign = TextAlign.Center,
-              modifier = Modifier.testTag("text_prompt_subtext")
-            )
+            val isReadingRevealed = readingRevealedMap[currentQuestionId] == true
+            Surface(
+              onClick = {
+                readingRevealedMap[currentQuestionId] = !isReadingRevealed
+              },
+              shape = RoundedCornerShape(18.dp),
+              color = if (isReadingRevealed) BrandPurpleVeryLight else CardSurfaceElevated,
+              border = BorderStroke(
+                1.dp,
+                if (isReadingRevealed) SoftPurpleBorder else BorderOutline
+              ),
+              modifier = Modifier
+                .heightIn(min = 36.dp)
+                .testTag("toggle_reading_visibility_button")
+            ) {
+              Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+              ) {
+                Icon(
+                  imageVector = if (isReadingRevealed) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                  contentDescription = if (isReadingRevealed) "Hide reading" else "Show reading",
+                  tint = if (isReadingRevealed) BrandPurple.copy(alpha = 0.7f) else BrandPurple,
+                  modifier = Modifier.size(15.dp)
+                )
+                Text(
+                  text = if (isReadingRevealed) {
+                    if (hideMcqOptions) "[${currentQuestion.reading}]" else currentQuestion.reading
+                  } else {
+                    "Show reading"
+                  },
+                  fontSize = if (isReadingRevealed) 15.sp else 13.sp,
+                  fontWeight = FontWeight.SemiBold,
+                  color = BrandPurple,
+                  textAlign = TextAlign.Center,
+                  modifier = Modifier.testTag("text_prompt_subtext")
+                )
+              }
+            }
 
             TextButton(
-              onClick = { onPlayAudio(currentKanji.character) }
+              onClick = { onPlayAudio(currentQuestion.fullWord) }
             ) {
               Icon(
                 Icons.AutoMirrored.Filled.VolumeUp,
@@ -2658,7 +3096,7 @@ fun KanjiQuizScreen(
 
               if (isMeaningRevealed) {
                 Text(
-                  text = currentKanji.meaning,
+                  text = currentQuestion.meaning,
                   fontSize = 26.sp,
                   fontWeight = FontWeight.Bold,
                   color = PrimaryText,
@@ -2673,8 +3111,9 @@ fun KanjiQuizScreen(
               } else {
                 Button(
                   onClick = {
-                    meaningRevealedMap[currentQuestionIndex] = true
-                    questionResultMap[currentQuestionIndex] = false
+                    meaningRevealedMap[currentQuestionId] = true
+                    readingRevealedMap[currentQuestionId] = true
+                    questionResultMap[currentQuestionId] = false
                     timerPaused = true
                   },
                   colors = ButtonDefaults.buttonColors(
@@ -2709,7 +3148,7 @@ fun KanjiQuizScreen(
             val darkMode = isKanjiDarkTheme
             options.forEach { option ->
               val isSelected = selectedOption == option
-              val isCorrect = option == currentKanji.meaning
+              val isCorrect = option == currentQuestion.meaning
               val containerColor = when {
                 selectedOption == null -> CardSurface
                 isCorrect -> if (darkMode) Color(0xFF064E3B) else Color(0xFFECFDF5)
@@ -2726,8 +3165,14 @@ fun KanjiQuizScreen(
               Surface(
                 onClick = {
                   if (selectedOption == null) {
-                    selectedOptionsMap[currentQuestionIndex] = option
-                    questionResultMap[currentQuestionIndex] = (option == currentKanji.meaning)
+                    selectedOptionsMap[currentQuestionId] = option
+                    val isCorrectChoice = option == currentQuestion.meaning
+                    questionResultMap[currentQuestionId] = isCorrectChoice
+                    if (isCorrectChoice) {
+                      pendingAutoAdvanceQuestionId = currentQuestionId
+                    } else {
+                      readingRevealedMap[currentQuestionId] = true
+                    }
                   }
                 },
                 modifier = Modifier
@@ -2781,6 +3226,109 @@ fun KanjiQuizScreen(
                   }
                 }
               }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  RenderHiddenQuizSheet()
+
+  val toDelete = pendingDeleteQuestion
+  if (toDelete != null) {
+    Dialog(onDismissRequest = { pendingDeleteQuestion = null }) {
+      Surface(
+        modifier = Modifier
+          .fillMaxWidth()
+          .testTag("delete_quiz_word_dialog"),
+        shape = RoundedCornerShape(22.dp),
+        color = CardSurface,
+        shadowElevation = 12.dp,
+        border = BorderStroke(1.dp, BorderOutline)
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 24.dp)
+        ) {
+          Text(
+            text = "Delete '${toDelete.displayWord}'?",
+            fontSize = 20.sp,
+            fontWeight = FontWeight.Bold,
+            color = PrimaryText
+          )
+
+          Spacer(modifier = Modifier.height(10.dp))
+
+          Text(
+            text = "This card will be deleted from your quiz on this phone only. It won't show in Hidden Words — reinstall the app to bring it back.",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = SecondaryText,
+            lineHeight = 20.sp
+          )
+
+          Spacer(modifier = Modifier.height(22.dp))
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            OutlinedButton(
+              onClick = { pendingDeleteQuestion = null },
+              modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("delete_quiz_dialog_cancel_button"),
+              shape = RoundedCornerShape(12.dp),
+              border = BorderStroke(1.2.dp, BorderOutline),
+              colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = CardSurfaceElevated,
+                contentColor = PrimaryText
+              )
+            ) {
+              Text(
+                text = "Cancel",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+              )
+            }
+
+            Button(
+              onClick = {
+                pendingDeleteQuestion = null
+                if (pendingAutoAdvanceQuestionId == toDelete.id) {
+                  pendingAutoAdvanceQuestionId = null
+                }
+                if (safeQuestionIndex >= questions.size - 1 && safeQuestionIndex > 0) {
+                  currentQuestionIndex = safeQuestionIndex - 1
+                }
+                onDeleteQuizWord(toDelete.fullWord)
+                coroutineScope.launch {
+                  snackbarHostState.currentSnackbarData?.dismiss()
+                  snackbarHostState.showSnackbar(
+                    message = "Deleted '${toDelete.displayWord}' from your device",
+                    duration = SnackbarDuration.Short
+                  )
+                }
+              },
+              modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .testTag("delete_quiz_dialog_confirm_button"),
+              shape = RoundedCornerShape(12.dp),
+              colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFEF4444),
+                contentColor = Color.White
+              )
+            ) {
+              Text(
+                text = "Delete",
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold
+              )
             }
           }
         }

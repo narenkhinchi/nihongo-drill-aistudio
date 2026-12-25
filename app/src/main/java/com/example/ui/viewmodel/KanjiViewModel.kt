@@ -27,6 +27,9 @@ data class KanjiUiState(
   val allKanji: List<Kanji> = KanjiRepository.lesson1Kanji,
   val currentIndex: Int = 0,
   val bookmarkedIds: Set<Int> = emptySet(),
+  val hiddenKanjiIds: Set<Int> = emptySet(),
+  val hiddenQuizWords: Set<String> = emptySet(),
+  val deletedQuizWords: Set<String> = emptySet(),
   val completedLessonIds: Set<String> = emptySet(),
   val lessonBestScores: Map<String, Int> = emptyMap(),
   val practicedKanjiIds: Set<Int> = emptySet(),
@@ -40,6 +43,8 @@ data class KanjiUiState(
   val isReadingScreenOpen: Boolean = false,
   val isQuizScreenOpen: Boolean = false,
   val showKanjiSelectorSheet: Boolean = false,
+  val showHiddenKanjiSheet: Boolean = false,
+  val hiddenSheetLessonId: String? = null,
   val isSyncingFromServer: Boolean = false,
   val syncMessage: String? = null,
   val contentVersion: Int = 0
@@ -80,11 +85,33 @@ data class KanjiUiState(
   val formattedAccuracy: String
     get() = if (accuracyReadings.isEmpty()) "0%" else "${accuracyReadings.average().toInt()}%"
 
+  val visibleKanjiList: List<Kanji>
+    get() = allKanji.filterNot { hiddenKanjiIds.contains(it.number) }
+
+  val isAllKanjiInCurrentLessonHidden: Boolean
+    get() = allKanji.isNotEmpty() && visibleKanjiList.isEmpty()
+
+  val currentLessonHiddenCount: Int
+    get() = allKanji.count { hiddenKanjiIds.contains(it.number) }
+
+  val hiddenKanjiInLevel: List<Pair<KanjiLesson, Kanji>>
+    get() = lessonsForSelectedLevel.flatMap { lesson ->
+      lesson.kanjiList
+        .filter { hiddenKanjiIds.contains(it.number) }
+        .map { lesson to it }
+    }
+
+  val hiddenKanjiCountForLevel: Int
+    get() = hiddenKanjiInLevel.size
+
   val currentKanjiList: List<Kanji>
-    get() = allKanji
+    get() = visibleKanjiList
 
   val currentKanji: Kanji
-    get() = allKanji.getOrElse(currentIndex.coerceIn(0, allKanji.size - 1)) { allKanji[0] }
+    get() {
+      val list = visibleKanjiList.ifEmpty { allKanji }
+      return list.getOrElse(currentIndex.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { list.first() }
+    }
 
   val currentVocabulary: List<Vocabulary>
     get() = KanjiRepository.getVocabularyForKanji(currentKanji.number)
@@ -93,17 +120,29 @@ data class KanjiUiState(
     get() = bookmarkedIds.contains(currentKanji.number)
 
   val progress: Float
-    get() = (currentIndex + 1).toFloat() / allKanji.size.toFloat()
+    get() = if (visibleKanjiList.isEmpty()) 0f else (currentIndex + 1).toFloat() / visibleKanjiList.size.toFloat()
 }
 
 class KanjiViewModel(application: Application) : AndroidViewModel(application) {
 
   private val prefs = application.getSharedPreferences("kanji_module_prefs_v1", Context.MODE_PRIVATE)
+  // Dedicated prefs excluded from Android Auto Backup so uninstall + reinstall restores deleted quiz cards.
+  private val deletedQuizPrefs = application.getSharedPreferences("kanji_quiz_deleted_prefs_v1", Context.MODE_PRIVATE)
 
   private val _uiState = MutableStateFlow(
     KanjiUiState(
       hideOtherLessons = prefs.getBoolean("hide_other_lessons", false),
-      activeLessonNumber = prefs.getInt("active_lesson_number", 1)
+      activeLessonNumber = prefs.getInt("active_lesson_number", 1),
+      hiddenKanjiIds = prefs.getStringSet("hidden_kanji_ids", emptySet())
+        ?.mapNotNull { it.toIntOrNull() }
+        ?.toSet()
+        ?: emptySet(),
+      hiddenQuizWords = prefs.getStringSet("hidden_quiz_words", emptySet())
+        ?.toSet()
+        ?: emptySet(),
+      deletedQuizWords = deletedQuizPrefs.getStringSet("deleted_quiz_words", emptySet())
+        ?.toSet()
+        ?: emptySet()
     )
   )
   val uiState: StateFlow<KanjiUiState> = _uiState.asStateFlow()
@@ -236,20 +275,27 @@ class KanjiViewModel(application: Application) : AndroidViewModel(application) {
 
   fun startLesson(lesson: KanjiLesson, startKanjiIndex: Int = 0) {
     prefs.edit().putInt("active_lesson_number", lesson.lessonNumber).apply()
-    val firstKanjiId = lesson.kanjiList.getOrNull(startKanjiIndex)?.number
+    val requestedKanji = lesson.kanjiList.getOrNull(startKanjiIndex)
     _uiState.update { state ->
+      val visible = lesson.kanjiList.filterNot { state.hiddenKanjiIds.contains(it.number) }
+      val resolvedIndex = if (requestedKanji != null && visible.any { it.number == requestedKanji.number }) {
+        visible.indexOfFirst { it.number == requestedKanji.number }.coerceAtLeast(0)
+      } else {
+        0
+      }
+      val firstVisibleId = visible.getOrNull(resolvedIndex)?.number
       state.copy(
         isHomeScreenOpen = false,
         activeLessonNumber = lesson.lessonNumber,
         currentLessonId = lesson.id,
         selectedLevel = lesson.level,
         allKanji = lesson.kanjiList,
-        currentIndex = startKanjiIndex.coerceIn(0, lesson.kanjiList.size - 1),
+        currentIndex = resolvedIndex,
         isLessonCompleted = false,
         isPracticeWritingScreenOpen = false,
         previewLesson = null,
         isSearchSheetOpen = false,
-        practicedKanjiIds = if (firstKanjiId != null) state.practicedKanjiIds + firstKanjiId else state.practicedKanjiIds
+        practicedKanjiIds = if (firstVisibleId != null) state.practicedKanjiIds + firstVisibleId else state.practicedKanjiIds
       )
     }
   }
@@ -273,13 +319,23 @@ class KanjiViewModel(application: Application) : AndroidViewModel(application) {
   fun selectKanjiFromSearch(kanji: Kanji, openWritingDirectly: Boolean = false) {
     val lesson = KanjiRepository.allLessons.find { l -> l.kanjiList.any { it.number == kanji.number } }
       ?: KanjiRepository.allLessons.first()
-    val idx = lesson.kanjiList.indexOfFirst { it.number == kanji.number }.coerceAtLeast(0)
     prefs.edit().putInt("active_lesson_number", lesson.lessonNumber).apply()
     _uiState.update { state ->
+      // If user explicitly searched and tapped a hidden Kanji, restore it so it opens smoothly.
+      val updatedHidden = if (state.hiddenKanjiIds.contains(kanji.number)) {
+        val next = state.hiddenKanjiIds - kanji.number
+        persistHiddenKanjiIds(next)
+        next
+      } else {
+        state.hiddenKanjiIds
+      }
+      val visible = lesson.kanjiList.filterNot { updatedHidden.contains(it.number) }
+      val idx = visible.indexOfFirst { it.number == kanji.number }.coerceAtLeast(0)
       state.copy(
         isHomeScreenOpen = false,
         isSearchSheetOpen = false,
         previewLesson = null,
+        hiddenKanjiIds = updatedHidden,
         activeLessonNumber = lesson.lessonNumber,
         currentLessonId = lesson.id,
         selectedLevel = lesson.level,
@@ -294,8 +350,10 @@ class KanjiViewModel(application: Application) : AndroidViewModel(application) {
 
   fun selectKanji(index: Int) {
     _uiState.update { state ->
-      val safeIndex = index.coerceIn(0, state.allKanji.size - 1)
-      val kanjiId = state.allKanji.getOrNull(safeIndex)?.number
+      val visible = state.visibleKanjiList
+      if (visible.isEmpty()) return@update state
+      val safeIndex = index.coerceIn(0, visible.size - 1)
+      val kanjiId = visible.getOrNull(safeIndex)?.number
       state.copy(
         currentIndex = safeIndex,
         isLessonCompleted = false,
@@ -307,9 +365,11 @@ class KanjiViewModel(application: Application) : AndroidViewModel(application) {
 
   fun nextKanji() {
     _uiState.update { state ->
-      if (state.currentIndex < state.allKanji.size - 1) {
+      val visible = state.visibleKanjiList
+      if (visible.isEmpty()) return@update state
+      if (state.currentIndex < visible.size - 1) {
         val nextIdx = state.currentIndex + 1
-        val nextId = state.allKanji.getOrNull(nextIdx)?.number
+        val nextId = visible.getOrNull(nextIdx)?.number
         state.copy(
           currentIndex = nextIdx,
           practicedKanjiIds = if (nextId != null) state.practicedKanjiIds + nextId else state.practicedKanjiIds,
@@ -317,7 +377,7 @@ class KanjiViewModel(application: Application) : AndroidViewModel(application) {
         )
       } else {
         // Reached the end: mark lesson completed and show overview screen
-        val allLessonKanjiIds = state.allKanji.map { it.number }.toSet()
+        val allLessonKanjiIds = visible.map { it.number }.toSet()
         val prevBest = state.lessonBestScores[state.currentLessonId] ?: 0
         val newBest = maxOf(prevBest, 98)
         state.copy(
@@ -419,6 +479,159 @@ class KanjiViewModel(application: Application) : AndroidViewModel(application) {
 
   fun setKanjiSelectorVisible(visible: Boolean) {
     _uiState.update { it.copy(showKanjiSelectorSheet = visible) }
+  }
+
+  fun openHiddenKanjiSheet(lessonId: String? = null) {
+    _uiState.update {
+      it.copy(
+        showHiddenKanjiSheet = true,
+        hiddenSheetLessonId = lessonId
+      )
+    }
+  }
+
+  fun closeHiddenKanjiSheet() {
+    _uiState.update {
+      it.copy(
+        showHiddenKanjiSheet = false,
+        hiddenSheetLessonId = null
+      )
+    }
+  }
+
+  fun toggleHiddenSheetScope(lessonId: String) {
+    _uiState.update { state ->
+      state.copy(
+        hiddenSheetLessonId = if (state.hiddenSheetLessonId == null) lessonId else null
+      )
+    }
+  }
+
+  fun hideKanji(kanjiNumber: Int) {
+    _uiState.update { state ->
+      val updated = state.hiddenKanjiIds + kanjiNumber
+      persistHiddenKanjiIds(updated)
+      val nextVisible = state.allKanji.filterNot { updated.contains(it.number) }
+      val nextIndex = if (nextVisible.isEmpty()) 0 else state.currentIndex.coerceIn(0, nextVisible.lastIndex)
+      state.copy(
+        hiddenKanjiIds = updated,
+        currentIndex = nextIndex,
+        isPracticeWritingScreenOpen = if (nextVisible.isEmpty()) false else state.isPracticeWritingScreenOpen
+      )
+    }
+  }
+
+  fun unhideKanji(kanjiNumber: Int) {
+    _uiState.update { state ->
+      val updated = state.hiddenKanjiIds - kanjiNumber
+      persistHiddenKanjiIds(updated)
+      val nextVisible = state.allKanji.filterNot { updated.contains(it.number) }
+      val nextIndex = if (nextVisible.isEmpty()) 0 else state.currentIndex.coerceIn(0, nextVisible.lastIndex)
+      state.copy(
+        hiddenKanjiIds = updated,
+        currentIndex = nextIndex
+      )
+    }
+  }
+
+  fun toggleHideKanji(kanjiNumber: Int) {
+    if (_uiState.value.hiddenKanjiIds.contains(kanjiNumber)) {
+      unhideKanji(kanjiNumber)
+    } else {
+      hideKanji(kanjiNumber)
+    }
+  }
+
+  fun unhideAllKanji(lessonId: String? = null) {
+    _uiState.update { state ->
+      val idsToRestore = if (lessonId != null) {
+        KanjiRepository.allLessons
+          .find { it.id == lessonId }
+          ?.kanjiList
+          ?.map { it.number }
+          ?.toSet()
+          ?: emptySet()
+      } else {
+        state.lessonsForSelectedLevel
+          .flatMap { it.kanjiList }
+          .map { it.number }
+          .toSet()
+      }
+      val updated = state.hiddenKanjiIds - idsToRestore
+      persistHiddenKanjiIds(updated)
+      val nextVisible = state.allKanji.filterNot { updated.contains(it.number) }
+      val nextIndex = if (nextVisible.isEmpty()) 0 else state.currentIndex.coerceIn(0, nextVisible.lastIndex)
+      state.copy(
+        hiddenKanjiIds = updated,
+        currentIndex = nextIndex
+      )
+    }
+  }
+
+  private fun persistHiddenKanjiIds(ids: Set<Int>) {
+    prefs.edit()
+      .putStringSet("hidden_kanji_ids", ids.map { it.toString() }.toSet())
+      .apply()
+  }
+
+  fun hideQuizWord(fullWord: String) {
+    val clean = fullWord.trim()
+    if (clean.isEmpty()) return
+    _uiState.update { state ->
+      val updated = state.hiddenQuizWords + clean
+      persistHiddenQuizWords(updated)
+      state.copy(hiddenQuizWords = updated)
+    }
+  }
+
+  fun unhideQuizWord(fullWord: String) {
+    val clean = fullWord.trim()
+    if (clean.isEmpty()) return
+    _uiState.update { state ->
+      val updated = state.hiddenQuizWords - clean
+      persistHiddenQuizWords(updated)
+      state.copy(hiddenQuizWords = updated)
+    }
+  }
+
+  fun unhideAllQuizWords(wordsToRestore: Set<String>? = null) {
+    _uiState.update { state ->
+      val updated = if (wordsToRestore == null) {
+        emptySet()
+      } else {
+        state.hiddenQuizWords - wordsToRestore
+      }
+      persistHiddenQuizWords(updated)
+      state.copy(hiddenQuizWords = updated)
+    }
+  }
+
+  private fun persistHiddenQuizWords(words: Set<String>) {
+    prefs.edit()
+      .putStringSet("hidden_quiz_words", words)
+      .apply()
+  }
+
+  fun deleteQuizWord(fullWord: String) {
+    val clean = fullWord.trim()
+    if (clean.isEmpty()) return
+    _uiState.update { state ->
+      val updatedDeleted = state.deletedQuizWords + clean
+      deletedQuizPrefs.edit()
+        .putStringSet("deleted_quiz_words", updatedDeleted)
+        .apply()
+      val updatedHidden = if (state.hiddenQuizWords.contains(clean)) {
+        val next = state.hiddenQuizWords - clean
+        persistHiddenQuizWords(next)
+        next
+      } else {
+        state.hiddenQuizWords
+      }
+      state.copy(
+        deletedQuizWords = updatedDeleted,
+        hiddenQuizWords = updatedHidden
+      )
+    }
   }
 
   fun playAudio(text: String, highlightKey: String = text) {

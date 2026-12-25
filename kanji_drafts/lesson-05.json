@@ -117,7 +117,7 @@
       "number": 49,
       "kanji": "好",
       "meaning": "Love, Like; Favorite",
-      "kun_readings": ["す-きな", "す-く"],
+      "kun_readings": ["す-き", "す-く"],
       "on_readings": ["コウ"],
       "on_readings_display": ["こう"],
       "stroke_count": 6,
@@ -130,7 +130,7 @@
         "6. Right 子: wide horizontal crossbar"
       ],
       "examples": [
-        { "word": "好きな", "reading": "す・きな", "meaning": "favorite, liked" },
+        { "word": "好き", "reading": "す・き", "meaning": "favorite, liked" },
         { "word": "好かれる", "reading": "す・かれる", "meaning": "to be liked, to be loved" }
       ],
       "strokes": [

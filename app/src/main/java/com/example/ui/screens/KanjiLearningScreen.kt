@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -59,8 +60,10 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -85,6 +88,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.data.Kanji
 import com.example.data.Vocabulary
+import com.example.ui.components.HiddenKanjiBottomSheet
 import com.example.ui.components.PracticeWritingBox
 import com.example.ui.theme.BorderOutline
 import com.example.ui.theme.BrandPurple
@@ -154,6 +158,10 @@ fun KanjiLearningScreen(
       onSelectKanjiFromSearch = { kanji, openWriting -> viewModel.selectKanjiFromSearch(kanji, openWriting) },
       onPlayAudio = { text -> viewModel.playAudio(text) },
       onToggleBookmark = { kanjiNumber -> viewModel.toggleBookmarkForKanji(kanjiNumber) },
+      onToggleHideKanji = { kanjiNumber -> viewModel.toggleHideKanji(kanjiNumber) },
+      onOpenHiddenSheet = { viewModel.openHiddenKanjiSheet(null) },
+      onCloseHiddenSheet = { viewModel.closeHiddenKanjiSheet() },
+      onUnhideAll = { viewModel.unhideAllKanji(null) },
       onToggleHideOtherLessons = { viewModel.toggleHideOtherLessons() },
       onOpenReading = { viewModel.openReadingScreen() },
       onStartQuiz = { viewModel.openQuizScreen() },
@@ -183,6 +191,13 @@ fun KanjiLearningScreen(
     KanjiQuizScreen(
       selectedLevel = uiState.selectedLevel,
       lessonsForLevel = uiState.lessonsForSelectedLevel,
+      contentVersion = uiState.contentVersion,
+      hiddenQuizWords = uiState.hiddenQuizWords,
+      deletedQuizWords = uiState.deletedQuizWords,
+      onHideQuizWord = { word -> viewModel.hideQuizWord(word) },
+      onUnhideQuizWord = { word -> viewModel.unhideQuizWord(word) },
+      onUnhideAllQuizWords = { words -> viewModel.unhideAllQuizWords(words) },
+      onDeleteQuizWord = { word -> viewModel.deleteQuizWord(word) },
       onBack = { viewModel.closeQuizScreen() },
       onPlayAudio = { text -> viewModel.playAudio(text) },
       onQuizCompleted = { scorePercent, practicedIds ->
@@ -244,15 +259,16 @@ fun KanjiLearningScreen(
     containerColor = MainBackground,
     snackbarHost = { SnackbarHost(snackbarHostState) },
     bottomBar = {
-      // Bottom Navigation: Previous / Next Kanji or Complete Lesson
-      Surface(
-        modifier = Modifier
-          .fillMaxWidth()
-          .navigationBarsPadding(),
-        color = CardSurface,
-        shadowElevation = 8.dp,
-        border = BorderStroke(1.dp, BorderOutline)
-      ) {
+      if (!uiState.isAllKanjiInCurrentLessonHidden) {
+        // Bottom Navigation: Previous / Next Kanji or Complete Lesson
+        Surface(
+          modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding(),
+          color = CardSurface,
+          shadowElevation = 8.dp,
+          border = BorderStroke(1.dp, BorderOutline)
+        ) {
         Row(
           modifier = Modifier
             .fillMaxWidth()
@@ -313,6 +329,7 @@ fun KanjiLearningScreen(
               fontSize = 15.sp
             )
           }
+          }
         }
       }
     }
@@ -355,33 +372,64 @@ fun KanjiLearningScreen(
             color = PrimaryText
           )
           Text(
-            text = "${uiState.currentLesson.level} · Kanji ${uiState.currentIndex + 1} of ${uiState.currentKanjiList.size}",
+            text = if (uiState.isAllKanjiInCurrentLessonHidden) {
+              "${uiState.currentLesson.level} · All ${uiState.allKanji.size} Kanji hidden"
+            } else {
+              "${uiState.currentLesson.level} · Kanji ${uiState.currentIndex + 1} of ${uiState.currentKanjiList.size}"
+            },
             fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = BrandPurple
           )
         }
 
-        // Bookmark button
-        IconButton(
-          onClick = {
-            viewModel.toggleBookmark()
-            coroutineScope.launch {
-              val msg = if (uiState.isCurrentBookmarked) {
-                "Removed ${uiState.currentKanji.character} from bookmarks"
-              } else {
-                "Saved ${uiState.currentKanji.character} to bookmarks ★"
+        if (!uiState.isAllKanjiInCurrentLessonHidden) {
+          // Hide Kanji button (right beside Bookmark)
+          IconButton(
+            onClick = {
+              val hiddenItem = uiState.currentKanji
+              viewModel.hideKanji(hiddenItem.number)
+              coroutineScope.launch {
+                val result = snackbarHostState.showSnackbar(
+                  message = "Hidden ${hiddenItem.character} from lesson",
+                  actionLabel = "Undo",
+                  duration = SnackbarDuration.Short
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                  viewModel.unhideKanji(hiddenItem.number)
+                }
               }
-              snackbarHostState.showSnackbar(msg)
-            }
-          },
-          modifier = Modifier.testTag("bookmark_button")
-        ) {
-          Icon(
-            if (uiState.isCurrentBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-            contentDescription = "Bookmark",
-            tint = if (uiState.isCurrentBookmarked) BrandPurple else SecondaryText
-          )
+            },
+            modifier = Modifier.testTag("hide_kanji_button")
+          ) {
+            Icon(
+              Icons.Default.VisibilityOff,
+              contentDescription = "Hide ${uiState.currentKanji.character}",
+              tint = SecondaryText
+            )
+          }
+
+          // Bookmark button
+          IconButton(
+            onClick = {
+              viewModel.toggleBookmark()
+              coroutineScope.launch {
+                val msg = if (uiState.isCurrentBookmarked) {
+                  "Removed ${uiState.currentKanji.character} from bookmarks"
+                } else {
+                  "Saved ${uiState.currentKanji.character} to bookmarks ★"
+                }
+                snackbarHostState.showSnackbar(msg)
+              }
+            },
+            modifier = Modifier.testTag("bookmark_button")
+          ) {
+            Icon(
+              if (uiState.isCurrentBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
+              contentDescription = "Bookmark",
+              tint = if (uiState.isCurrentBookmarked) BrandPurple else SecondaryText
+            )
+          }
         }
 
         // 3-dots Menu
@@ -414,55 +462,151 @@ fun KanjiLearningScreen(
               }
             )
             DropdownMenuItem(
-              text = { Text("Pronounce Kanji") },
-              leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = BrandPurple) },
+              text = { Text("Hidden Kanji (${uiState.currentLessonHiddenCount})") },
+              leadingIcon = { Icon(Icons.Default.VisibilityOff, contentDescription = null, tint = BrandPurple) },
               onClick = {
                 showOverflowMenu = false
-                viewModel.playAudio(uiState.currentKanji.character)
+                viewModel.openHiddenKanjiSheet(uiState.currentLessonId)
               }
             )
+            if (!uiState.isAllKanjiInCurrentLessonHidden) {
+              DropdownMenuItem(
+                text = { Text("Pronounce Kanji") },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, tint = BrandPurple) },
+                onClick = {
+                  showOverflowMenu = false
+                  viewModel.playAudio(uiState.currentKanji.character)
+                }
+              )
+            }
           }
         }
       }
 
-      // Progress bar (1 / 10)
-      Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(horizontal = 20.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-      ) {
-        LinearProgressIndicator(
-          progress = { uiState.progress },
+      if (uiState.isAllKanjiInCurrentLessonHidden) {
+        Box(
           modifier = Modifier
+            .fillMaxWidth()
             .weight(1f)
-            .height(6.dp)
-            .clip(RoundedCornerShape(3.dp)),
-          color = BrandPurple,
-          trackColor = BorderOutline,
-          strokeCap = StrokeCap.Round
-        )
+            .padding(24.dp),
+          contentAlignment = Alignment.Center
+        ) {
+          Card(
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("all_kanji_hidden_card"),
+            shape = RoundedCornerShape(22.dp),
+            colors = CardDefaults.cardColors(containerColor = CardSurface),
+            border = BorderStroke(1.dp, BorderOutline)
+          ) {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+              Box(
+                modifier = Modifier
+                  .size(60.dp)
+                  .clip(CircleShape)
+                  .background(BrandPurpleVeryLight),
+                contentAlignment = Alignment.Center
+              ) {
+                Icon(
+                  Icons.Default.VisibilityOff,
+                  contentDescription = null,
+                  tint = BrandPurple,
+                  modifier = Modifier.size(28.dp)
+                )
+              }
+              Text(
+                text = "All Kanji in ${uiState.currentLesson.title} are hidden",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                color = PrimaryText,
+                textAlign = TextAlign.Center
+              )
+              Text(
+                text = "${uiState.allKanji.size} cards hidden. Unhide them anytime to study again.",
+                fontSize = 13.5.sp,
+                color = SecondaryText,
+                textAlign = TextAlign.Center
+              )
+              Spacer(modifier = Modifier.height(4.dp))
+              Button(
+                onClick = { viewModel.openHiddenKanjiSheet(uiState.currentLessonId) },
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .height(48.dp)
+                  .testTag("manage_hidden_from_empty_button"),
+                shape = RoundedCornerShape(24.dp),
+                colors = ButtonDefaults.buttonColors(
+                  containerColor = BrandPurple,
+                  contentColor = Color.White
+                )
+              ) {
+                Text(
+                  text = "Manage Hidden Kanji (${uiState.currentLessonHiddenCount})",
+                  fontWeight = FontWeight.Bold
+                )
+              }
+              OutlinedButton(
+                onClick = { viewModel.openHomeScreen() },
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .height(48.dp),
+                shape = RoundedCornerShape(24.dp),
+                border = BorderStroke(1.dp, BorderOutline)
+              ) {
+                Text(
+                  text = "Back to Lessons",
+                  color = PrimaryText,
+                  fontWeight = FontWeight.SemiBold
+                )
+              }
+            }
+          }
+        }
+      } else {
+        // Progress bar (1 / 10)
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          LinearProgressIndicator(
+            progress = { uiState.progress },
+            modifier = Modifier
+              .weight(1f)
+              .height(6.dp)
+              .clip(RoundedCornerShape(3.dp)),
+            color = BrandPurple,
+            trackColor = BorderOutline,
+            strokeCap = StrokeCap.Round
+          )
 
-        Spacer(modifier = Modifier.width(16.dp))
+          Spacer(modifier = Modifier.width(16.dp))
 
-        Text(
-          text = "${uiState.currentIndex + 1} / ${uiState.currentKanjiList.size}",
-          fontSize = 14.sp,
-          fontWeight = FontWeight.SemiBold,
-          color = SecondaryText
-        )
-      }
+          Text(
+            text = "${uiState.currentIndex + 1} / ${uiState.currentKanjiList.size}",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = SecondaryText
+          )
+        }
 
-      Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
-      // Main Scrollable Content
-      LazyColumn(
-        modifier = Modifier
-          .fillMaxWidth()
-          .weight(1f)
-          .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-      ) {
+        // Main Scrollable Content
+        LazyColumn(
+          modifier = Modifier
+            .fillMaxWidth()
+            .weight(1f)
+            .padding(horizontal = 16.dp),
+          verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
         item {
           // Card 1: Main Kanji Hero Card with Slide Animation
           AnimatedContent(
@@ -514,6 +658,7 @@ fun KanjiLearningScreen(
           Spacer(modifier = Modifier.height(16.dp))
         }
       }
+      }
     }
   }
 
@@ -523,11 +668,36 @@ fun KanjiLearningScreen(
       lessonTitle = uiState.currentLesson.title,
       kanjiList = uiState.currentKanjiList,
       currentIndex = uiState.currentIndex,
+      hiddenCount = uiState.currentLessonHiddenCount,
+      onOpenHidden = {
+        viewModel.setKanjiSelectorVisible(false)
+        viewModel.openHiddenKanjiSheet(uiState.currentLessonId)
+      },
       onSelectKanji = { selectedIndex ->
         viewModel.selectKanji(selectedIndex)
         viewModel.setKanjiSelectorVisible(false)
       },
       onDismiss = { viewModel.setKanjiSelectorVisible(false) }
+    )
+  }
+
+  // Hidden Kanji Management Bottom Sheet (inside Lesson)
+  if (uiState.showHiddenKanjiSheet) {
+    val isScoped = uiState.hiddenSheetLessonId != null
+    val displayedHidden = if (isScoped) {
+      uiState.hiddenKanjiInLevel.filter { (lesson, _) -> lesson.id == uiState.hiddenSheetLessonId }
+    } else {
+      uiState.hiddenKanjiInLevel
+    }
+    HiddenKanjiBottomSheet(
+      level = uiState.selectedLevel,
+      items = displayedHidden,
+      scopedLessonTitle = uiState.currentLesson.title,
+      isScopedToLesson = isScoped,
+      onToggleScope = { viewModel.toggleHiddenSheetScope(uiState.currentLessonId) },
+      onUnhide = { kanjiNumber -> viewModel.unhideKanji(kanjiNumber) },
+      onUnhideAll = { viewModel.unhideAllKanji(if (isScoped) uiState.hiddenSheetLessonId else null) },
+      onDismiss = { viewModel.closeHiddenKanjiSheet() }
     )
   }
 
@@ -1214,6 +1384,8 @@ fun KanjiSelectorBottomSheet(
   lessonTitle: String,
   kanjiList: List<Kanji>,
   currentIndex: Int,
+  hiddenCount: Int = 0,
+  onOpenHidden: (() -> Unit)? = null,
   onSelectKanji: (Int) -> Unit,
   onDismiss: () -> Unit
 ) {
@@ -1236,7 +1408,7 @@ fun KanjiSelectorBottomSheet(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
       ) {
-        Column {
+        Column(modifier = Modifier.weight(1f)) {
           Text(
             text = "$lessonTitle (${kanjiList.size} Kanji)",
             fontSize = 18.sp,
@@ -1248,6 +1420,23 @@ fun KanjiSelectorBottomSheet(
             fontSize = 13.sp,
             color = SecondaryText
           )
+        }
+
+        if (hiddenCount > 0 && onOpenHidden != null) {
+          OutlinedButton(
+            onClick = onOpenHidden,
+            shape = RoundedCornerShape(18.dp),
+            border = BorderStroke(1.dp, SoftPurpleBorder),
+            colors = ButtonDefaults.outlinedButtonColors(
+              containerColor = BrandPurpleVeryLight,
+              contentColor = BrandPurple
+            ),
+            modifier = Modifier.padding(end = 4.dp)
+          ) {
+            Icon(Icons.Default.VisibilityOff, contentDescription = null, modifier = Modifier.size(15.dp))
+            Spacer(modifier = Modifier.width(5.dp))
+            Text("Hidden ($hiddenCount)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+          }
         }
 
         IconButton(onClick = onDismiss) {

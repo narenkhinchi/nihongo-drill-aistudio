@@ -23,7 +23,7 @@
         { "word": "上", "reading": "うえ", "meaning": "above, on" },
         { "word": "上がる", "reading": "あ・がる", "meaning": "to go up, to rise" },
         { "word": "上る", "reading": "のぼ・る", "meaning": "to climb, to go up" },
-        { "word": "上手な", "reading": "じょう・ず・な", "meaning": "skillful, good at" }
+        { "word": "上手", "reading": "じょう・ず", "meaning": "skillful, good at" }
       ],
       "strokes": [
         { "step": 1, "arrow": "↓", "description": "Center vertical stem", "points": [[48, 16], [48, 80]] },
@@ -111,7 +111,7 @@
         { "word": "大きい", "reading": "おお・きい", "meaning": "big, large" },
         { "word": "大きな", "reading": "おお・きな", "meaning": "big (before a noun)" },
         { "word": "大学", "reading": "だい・がく", "meaning": "a university" },
-        { "word": "大切な", "reading": "たい・せつ・な", "meaning": "important" },
+        { "word": "大切", "reading": "たい・せつ", "meaning": "important" },
         { "word": "大人", "reading": "おとな", "meaning": "an adult" }
       ],
       "strokes": [

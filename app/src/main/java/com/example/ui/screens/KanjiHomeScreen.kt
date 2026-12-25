@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.Kanji
 import com.example.data.KanjiLesson
 import com.example.data.KanjiRepository
+import com.example.ui.components.HiddenKanjiBottomSheet
 import com.example.ui.theme.BorderOutline
 import com.example.ui.theme.BrandPurple
 import com.example.ui.theme.BrandPurpleLight
@@ -111,6 +112,10 @@ fun KanjiHomeScreen(
   onSelectKanjiFromSearch: (Kanji, Boolean) -> Unit,
   onPlayAudio: (String) -> Unit,
   onToggleBookmark: (Int) -> Unit,
+  onToggleHideKanji: (Int) -> Unit = {},
+  onOpenHiddenSheet: () -> Unit = {},
+  onCloseHiddenSheet: () -> Unit = {},
+  onUnhideAll: () -> Unit = {},
   onToggleHideOtherLessons: () -> Unit = {},
   onOpenReading: () -> Unit = {},
   onStartQuiz: () -> Unit = {},
@@ -542,6 +547,35 @@ fun KanjiHomeScreen(
                   )
                 )
               }
+              // Dedicated Hidden (N) chip to view count and unhide Kanji in one tap
+              FilterChip(
+                selected = false,
+                onClick = onOpenHiddenSheet,
+                modifier = Modifier.testTag("home_hidden_kanji_chip"),
+                leadingIcon = {
+                  Icon(
+                    Icons.Default.VisibilityOff,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = if (uiState.hiddenKanjiCountForLevel > 0) BrandPurple else SecondaryText
+                  )
+                },
+                label = {
+                  Text(
+                    text = "Hidden (${uiState.hiddenKanjiCountForLevel})",
+                    fontWeight = FontWeight.Medium
+                  )
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                  containerColor = if (uiState.hiddenKanjiCountForLevel > 0) BrandPurpleVeryLight else CardSurface,
+                  labelColor = if (uiState.hiddenKanjiCountForLevel > 0) BrandPurple else PrimaryText
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                  enabled = true,
+                  selected = false,
+                  borderColor = if (uiState.hiddenKanjiCountForLevel > 0) SoftPurpleBorder else BorderOutline
+                )
+              )
             }
           }
 
@@ -608,11 +642,13 @@ fun KanjiHomeScreen(
         items(displayedLessons, key = { it.id }) { lesson ->
           val isCompleted = uiState.completedLessonIds.contains(lesson.id)
           val bestScore = uiState.lessonBestScores[lesson.id]
+          val hiddenCount = lesson.kanjiList.count { uiState.hiddenKanjiIds.contains(it.number) }
 
           LessonCardItem(
             lesson = lesson,
             isCompleted = isCompleted,
             bestScore = bestScore,
+            hiddenCount = hiddenCount,
             onPreviewClick = { onPreviewLessonKanji(lesson) },
             onStartClick = { onStartLesson(lesson) }
           )
@@ -626,12 +662,25 @@ fun KanjiHomeScreen(
     LessonKanjiPreviewSheet(
       lesson = lesson,
       bookmarkedIds = uiState.bookmarkedIds,
+      hiddenKanjiIds = uiState.hiddenKanjiIds,
       practicedIds = uiState.practicedKanjiIds,
       onDismiss = onClosePreviewLesson,
       onPlayAudio = onPlayAudio,
       onToggleBookmark = onToggleBookmark,
+      onToggleHideKanji = onToggleHideKanji,
       onStartFullLesson = { onStartLesson(lesson) },
       onSelectKanji = { index -> onSelectKanjiInLesson(lesson, index) }
+    )
+  }
+
+  // Hidden Kanji Management Bottom Sheet
+  if (uiState.showHiddenKanjiSheet) {
+    HiddenKanjiBottomSheet(
+      level = uiState.selectedLevel,
+      items = uiState.hiddenKanjiInLevel,
+      onUnhide = onToggleHideKanji,
+      onUnhideAll = onUnhideAll,
+      onDismiss = onCloseHiddenSheet
     )
   }
 
@@ -654,6 +703,7 @@ private fun LessonCardItem(
   lesson: KanjiLesson,
   isCompleted: Boolean,
   bestScore: Int?,
+  hiddenCount: Int = 0,
   onPreviewClick: () -> Unit,
   onStartClick: () -> Unit
 ) {
@@ -678,8 +728,14 @@ private fun LessonCardItem(
         color = PrimaryText
       )
 
+      val visibleCount = (lesson.kanjiList.size - hiddenCount).coerceAtLeast(0)
+      val countText = if (hiddenCount > 0) {
+        "$visibleCount visible · $hiddenCount hidden"
+      } else {
+        "${lesson.kanjiList.size} kanji"
+      }
       Text(
-        text = "${lesson.kanjiList.size} kanji" + (bestScore?.let { " · Best $it%" } ?: ""),
+        text = countText + (bestScore?.let { " · Best $it%" } ?: ""),
         style = MaterialTheme.typography.bodySmall,
         color = SecondaryText
       )
@@ -737,10 +793,12 @@ private fun LessonCardItem(
 private fun LessonKanjiPreviewSheet(
   lesson: KanjiLesson,
   bookmarkedIds: Set<Int>,
+  hiddenKanjiIds: Set<Int>,
   practicedIds: Set<Int>,
   onDismiss: () -> Unit,
   onPlayAudio: (String) -> Unit,
   onToggleBookmark: (Int) -> Unit,
+  onToggleHideKanji: (Int) -> Unit,
   onStartFullLesson: () -> Unit,
   onSelectKanji: (Int) -> Unit
 ) {
@@ -794,15 +852,30 @@ private fun LessonKanjiPreviewSheet(
         items(lesson.kanjiList.size) { index ->
           val kanji = lesson.kanjiList[index]
           val isStarred = bookmarkedIds.contains(kanji.number)
+          val isHidden = hiddenKanjiIds.contains(kanji.number)
           val isPracticed = practicedIds.contains(kanji.number)
 
           Card(
             modifier = Modifier
               .fillMaxWidth()
-              .clickable { onSelectKanji(index) },
+              .clickable {
+                if (isHidden) {
+                  onToggleHideKanji(kanji.number)
+                }
+                onSelectKanji(index)
+              },
             shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = CardSurfaceElevated),
-            border = BorderStroke(1.dp, if (isPracticed) BrandPurple.copy(alpha = 0.45f) else BorderOutline)
+            colors = CardDefaults.cardColors(
+              containerColor = if (isHidden) CardSurface else CardSurfaceElevated
+            ),
+            border = BorderStroke(
+              1.dp,
+              when {
+                isHidden -> BorderOutline.copy(alpha = 0.6f)
+                isPracticed -> BrandPurple.copy(alpha = 0.45f)
+                else -> BorderOutline
+              }
+            )
           ) {
             Row(
               modifier = Modifier
@@ -814,15 +887,15 @@ private fun LessonKanjiPreviewSheet(
                 modifier = Modifier
                   .size(48.dp)
                   .clip(RoundedCornerShape(10.dp))
-                  .background(BrandPurpleVeryLight)
-                  .border(1.dp, SoftPurpleBorder, RoundedCornerShape(10.dp)),
+                  .background(if (isHidden) CardSurfaceElevated else BrandPurpleVeryLight)
+                  .border(1.dp, if (isHidden) BorderOutline else SoftPurpleBorder, RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
               ) {
                 Text(
                   text = kanji.character,
                   fontSize = 26.sp,
                   fontWeight = FontWeight.Bold,
-                  color = PrimaryText
+                  color = if (isHidden) SecondaryText.copy(alpha = 0.55f) else PrimaryText
                 )
               }
 
@@ -830,10 +903,12 @@ private fun LessonKanjiPreviewSheet(
 
               Column(modifier = Modifier.weight(1f)) {
                 Text(
-                  text = "${index + 1}. ${kanji.meaning}",
+                  text = if (isHidden) "${index + 1}. ${kanji.meaning} (Hidden)" else "${index + 1}. ${kanji.meaning}",
                   fontSize = 15.sp,
                   fontWeight = FontWeight.Bold,
-                  color = PrimaryText
+                  color = if (isHidden) SecondaryText else PrimaryText,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 val kun = if (kanji.kunReadings.isNotEmpty()) "Kun: ${kanji.kunReadings.joinToString(", ")}" else ""
@@ -845,6 +920,18 @@ private fun LessonKanjiPreviewSheet(
                   color = SecondaryText,
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis
+                )
+              }
+
+              IconButton(
+                onClick = { onToggleHideKanji(kanji.number) },
+                modifier = Modifier.testTag("preview_toggle_hide_${kanji.number}")
+              ) {
+                Icon(
+                  if (isHidden) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                  contentDescription = if (isHidden) "Unhide ${kanji.character}" else "Hide ${kanji.character}",
+                  tint = if (isHidden) BrandPurple else SecondaryText,
+                  modifier = Modifier.size(20.dp)
                 )
               }
 
